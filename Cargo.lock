@@ -1082,9 +1082,10 @@ checksum = "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4"
 
 [[package]]
 name = "focustime"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "rune",
+ "rune-kit",
 ]
 
 [[package]]
@@ -3085,6 +3086,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "rune-headless"
+version = "0.0.1"
+source = "git+https://github.com/anomalyco/rune?rev=a691157d73b52354b6d4e7e8c9fb604dd6a4f895#a691157d73b52354b6d4e7e8c9fb604dd6a4f895"
+dependencies = [
+ "rune",
+]
+
+[[package]]
+name = "rune-highlights"
+version = "0.0.1"
+source = "git+https://github.com/anomalyco/rune?rev=a691157d73b52354b6d4e7e8c9fb604dd6a4f895#a691157d73b52354b6d4e7e8c9fb604dd6a4f895"
+dependencies = [
+ "unicode-ident",
+ "wasmparser",
+]
+
+[[package]]
 name = "rune-image"
 version = "0.0.1"
 source = "git+https://github.com/anomalyco/rune?rev=a691157d73b52354b6d4e7e8c9fb604dd6a4f895#a691157d73b52354b6d4e7e8c9fb604dd6a4f895"
@@ -3108,6 +3126,19 @@ dependencies = [
 name = "rune-justify"
 version = "0.1.0"
 source = "git+https://github.com/anomalyco/rune?rev=a691157d73b52354b6d4e7e8c9fb604dd6a4f895#a691157d73b52354b6d4e7e8c9fb604dd6a4f895"
+
+[[package]]
+name = "rune-kit"
+version = "0.0.1"
+source = "git+https://github.com/anomalyco/rune?rev=a691157d73b52354b6d4e7e8c9fb604dd6a4f895#a691157d73b52354b6d4e7e8c9fb604dd6a4f895"
+dependencies = [
+ "icu_normalizer",
+ "rune",
+ "rune-headless",
+ "rune-highlights",
+ "rune-motion",
+ "unicode-segmentation",
+]
 
 [[package]]
 name = "rune-media"
@@ -4217,6 +4248,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "wasmparser"
+version = "0.245.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4f08c9adee0428b7bddf3890fc27e015ac4b761cc608c822667102b8bfd6995e"
+dependencies = [
+ "bitflags 2.13.2",
+ "indexmap",
 ]
 
 [[package]]
