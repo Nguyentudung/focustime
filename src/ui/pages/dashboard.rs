@@ -1,11 +1,11 @@
-use crate::state::State;
 use crate::ui::theme;
-use rune::{Cx, El, Tx, col};
-use rune_kit::{Kit, SegmentedControl, SegmentedMetrics};
-
-const APPEARANCES: [&str; 3] = ["Auto", "Light", "Dark"];
+use crate::{state::State, ui::components::segmentedcontrol::segmentedcontrol};
+use rune::{Cx, El, col};
+use rune_kit::{Kit, SegmentedMetrics};
 
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
+    let appearances = ["Pomodoro", "Short break", "Long break"];
+
     let dark = match s.appearance {
         0 => cx.system_dark(),
         1 => false,
@@ -14,9 +14,11 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     };
 
     // let t = tok::theme(dark);
-    let mut k = Kit::neutral(dark);
+    let k = Kit::neutral(dark);
 
-    k.metrics.segmented = Some(SegmentedMetrics {
+    let width = 328.0;
+
+    let metrics = Some(SegmentedMetrics {
         inset: 3.0,
         gap: 3.0,
         height: 48.0,
@@ -24,17 +26,17 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         ..SegmentedMetrics::kit(&k)
     });
 
-    let appearance = SegmentedControl::new(&APPEARANCES, Some(s.appearance))
-        .width(Some(256.0))
-        .on_pick(|s: &mut State, i: usize, _tx: &mut Tx| {
-            s.appearance = i;
-        })
-        .build(&k);
+    // let appearance = SegmentedControl::new(&appearances, Some(s.appearance))
+    //     .width(Some(256.0))
+    //     .on_pick(|s: &mut State, i: usize, _tx: &mut Tx| {
+    //         s.appearance = i;
+    //     })
+    //     .build(&k);
 
     col()
         .w_full()
         .h_full()
         .center()
         .fill(theme::background(dark))
-        .child(appearance)
+        .child(segmentedcontrol(s, dark, &appearances, width, metrics))
 }
