@@ -1,5 +1,5 @@
 use crate::state::{State, TimerMode};
-use crate::ui::components::segmentedcontrol::segmentedcontrol;
+use crate::ui::components::{segmentedcontrol::segmentedcontrol, timercontrols::timercontrols};
 use crate::ui::theme;
 use crate::utils::time;
 use rune::{Cx, El, Tx, col};
@@ -72,6 +72,6 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                     .grow(1.0),
             ),
         )
-        // khoảng trống cân bằng phía dưới
-        .child(col().w_full().h(96.0))
+        // khu vực nút điều khiển
+        .child(col().w_full().h(96.0).center().child(timercontrols(dark)))
 }

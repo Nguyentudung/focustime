@@ -14,3 +14,5 @@ pub fn format_time(total_seconds: u64) -> String {
 
     format!("{minutes:02}:{seconds:02}")
 }
+
+pub fn countdown() {}
