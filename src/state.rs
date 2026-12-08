@@ -2,4 +2,13 @@
 pub struct State {
     pub on: bool,
     pub appearance: usize,
+    pub time_mode: TimerMode,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+pub enum TimerMode {
+    #[default]
+    Pomodoro,
+    ShortBreak,
+    LongBreak,
 }

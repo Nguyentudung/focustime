@@ -3,20 +3,19 @@ use rune::{El, Tx};
 use rune_kit::{Kit, SegmentedControl, SegmentedMetrics};
 
 pub fn segmentedcontrol(
-    s: &State,
     dark: bool,
-    appearances: &[&str],
+    items: &[&str],
+    selected: Option<usize>,
     width: f32,
     metrics: Option<SegmentedMetrics>,
+    on_pick: impl Fn(&mut State, usize, &mut Tx) + Clone + 'static,
 ) -> El {
     let mut k = Kit::neutral(dark);
 
     k.metrics.segmented = Some(metrics.unwrap_or_else(|| SegmentedMetrics::kit(&k)));
 
-    SegmentedControl::new(appearances, Some(s.appearance))
+    SegmentedControl::new(items, selected)
         .width(Some(width))
-        .on_pick(|s: &mut State, i: usize, _tx: &mut Tx| {
-            s.appearance = i;
-        })
+        .on_pick(on_pick)
         .build(&k)
 }

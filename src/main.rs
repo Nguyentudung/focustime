@@ -2,6 +2,7 @@
 
 mod state;
 mod ui;
+mod utils;
 
 use rune::AppSpec;
 
