@@ -6,6 +6,16 @@ pub struct State {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
+pub enum TypeButton {
+    #[default]
+    Default,
+    Outline,
+    Secondary,
+    Ghost,
+    Destructive,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum TimerMode {
     #[default]
     Pomodoro,

@@ -1,0 +1,90 @@
+use crate::state::{State, TypeButton};
+use crate::ui::theme;
+use rune::El;
+use rune_kit::{Button, ButtonMetrics, ButtonVariant, BySize, ControlSize, Kit};
+
+pub fn button(
+    dark: bool,
+    content: &str,
+    button_type: TypeButton,
+    width: f32,
+    metrics: Option<ButtonMetrics>,
+    on_press: impl Fn(&mut State) + Clone + 'static,
+) -> El {
+    let mut k = Kit::neutral(dark);
+
+    // Chọn variant và tùy chỉnh màu sắc
+    let variant = match button_type {
+        // Primary
+        TypeButton::Default => {
+            k.c.bg_icon_button_contrast = theme::primary(dark);
+            k.c.submit_fg = theme::text(true);
+
+            ButtonVariant::Submit
+        }
+
+        // Outline
+        TypeButton::Outline => {
+            k.c.text_base = theme::primary(dark);
+
+            ButtonVariant::Outline
+        }
+
+        // Secondary
+        TypeButton::Secondary => {
+            k.c.bg_button_neutral = theme::secondary(dark);
+            k.c.text_base = theme::text(dark);
+
+            ButtonVariant::Neutral
+        }
+
+        // Ghost
+        TypeButton::Ghost => {
+            k.c.text_base = theme::primary(dark);
+
+            ButtonVariant::Ghost
+        }
+
+        // Destructive
+        TypeButton::Destructive => {
+            k.c.bg_icon_button_contrast = theme::destructive(dark);
+            k.c.submit_fg = theme::text(true);
+
+            ButtonVariant::Submit
+        }
+    };
+
+    // Typography
+    k.ty.ui_medium = rune::TextStyle::new(18.0, 600.0);
+
+    // Metrics
+    let m = metrics.unwrap_or(ButtonMetrics {
+        height: 48.0,
+        padding_x: 20.0,
+        radius: 24.0,
+        icon: 18.0,
+    });
+
+    let make_metrics = || ButtonMetrics {
+        height: m.height,
+        padding_x: m.padding_x,
+        radius: m.radius,
+        icon: m.icon,
+    };
+
+    k.metrics.button = Some(BySize {
+        mini: make_metrics(),
+        small: make_metrics(),
+        regular: make_metrics(),
+        large: make_metrics(),
+        extra_large: make_metrics(),
+    });
+
+    // Build button
+    Button::new(content)
+        .variant(variant)
+        .control_size(ControlSize::ExtraLarge)
+        .on_press(on_press)
+        .build(&k)
+        .w(width)
+}
