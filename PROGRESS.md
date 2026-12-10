@@ -31,9 +31,9 @@
 
 # 3. Current Task
 
-- **Feature:** Functional Pomodoro Timer
+- **Feature:** Timer Architecture and Test Organization
 - **Status:** Completed
-- **Description:** Countdown and Timer-only UI implemented in Session 4. Awaiting user review before another feature.
+- **Description:** Kept application timer at `src/timer.rs`, removed its dependency on `state.rs`, and moved all inline tests under `tests/`. Awaiting review.
 
 # 4. Pending Features
 
@@ -49,8 +49,8 @@
 
 | Test Category | Status | Notes |
 |---|---|---|
-| Rust Unit Tests | Passed | 7 tests: 2 navigation, 4 deterministic timer, 1 theme |
-| Integration Tests | Passed | `tests/navigation.rs`: 8 discovered tests including included module tests; `tests/page_render.rs`: 1 headless render test for empty Dashboard and Timer controls |
+| Source-Embedded Tests | None | No `#[cfg(test)]` modules or `#[test]` functions remain under `src/`. |
+| Cargo Test Targets | Passed | `tests/navigation.rs`: 4; `tests/page_render.rs`: 1; `tests/theme.rs`: 1; `tests/timer.rs`: 4. `src/main.rs`: 0. All 10 tests passed. |
 | Cargo Check | Passed | Existing unused-code warnings remain. |
 | Rune Check | Passed | Pins agree; Cargo check passed. |
 | Rune Dev | Launched | `rune dev --mode restart --no-interactive` opened under Xvfb. Headless Rune screenshots/tree and scripted clicks supplied visual and functional inspection; the live Xvfb window was not directly driven. |
@@ -63,7 +63,7 @@
 # 7. Git Checkpoint
 
 - **Last user-approved commit:** Not recorded.
-- **Current working tree:** Modified `src/main.rs`, `src/state.rs`, `src/ui/components/button.rs`, `src/ui/components/timercontrols.rs`, `src/ui/pages/dashboard.rs`, `src/ui/pages/mod.rs`, `src/ui/pages/timer.rs`, `src/ui/view.rs`, `src/utils/time.rs`, `tests/navigation.rs`, `PROGRESS.md`; new `src/timer.rs`, `tests/page_render.rs`. No commit or push.
+- **Current working tree:** Modified `AGENTS.md`, `PROGRESS.md`, `src/state.rs`, `src/timer.rs`, `src/ui/pages/timer.rs`, `src/ui/theme.rs`, `tests/navigation.rs`; new `tests/common/mod.rs`, `tests/theme.rs`, `tests/timer.rs`. No commit or push. Existing tracked and user changes preserved.
 - **Agent commits:** Prohibited without explicit user approval.
 - **Agent pushes:** Prohibited without explicit user approval.
 
@@ -113,6 +113,15 @@
 - `cargo fmt --check`, `cargo check`, `cargo test` (7 unit, 8 navigation target including included module tests, 1 page render integration), and `rune check` passed. Existing unused-code warnings remain.
 - Launched `rune dev --mode restart --no-interactive` on Xvfb. Inspected a Rune headless screenshot showing the existing dark layout, segmented control, 25:00 display, purple Start, and neutral Reset. Headless tree confirmed Dashboard has only an empty main content node and Timer contains the controls. Scripted virtual-clock clicks demonstrated countdown, Pause, Reset, switching to 05:00 and 15:00, and navigation away and back. Deterministic tests cover Resume and completion at zero. A full 25-minute real-time runtime completion was not observed, and the Xvfb window was not directly driven.
 - Remaining limitations: no notifications, automatic transitions, persistence, History, or Settings, as requested. No new verified issue recorded.
+
+## Session 5 – Timer Architecture and Test Organization
+
+- Reviewed the complete original `src/timer.rs`: it owned FocusTime mode selection, 25/5/15-minute defaults, remaining time, start/pause/reset/completion transitions, and wake deadlines. It used numeric logical clock inputs and contained no UI or Rune dependency; it imported `TimerMode` from `state.rs`, while `state.rs` held a `Timer`.
+- Kept `timer.rs` at the source root because its mode durations and transitions are application-specific business logic, not a general-purpose utility. Moved `TimerMode` into `timer.rs` to make the dependency one-way (`state` depends on `timer`), with no behavior change. `src/utils/time.rs` remains a general formatting helper. No further module split was needed.
+- Moved all seven inline tests from `src/state.rs`, `src/timer.rs`, and `src/ui/theme.rs` into `tests/navigation.rs`, `tests/timer.rs`, and `tests/theme.rs`. Retained the two existing navigation integration checks and `tests/page_render.rs`. Added `tests/common/mod.rs` for shared source-module imports. Tests use controlled clock values without sleeps; no test annotation or inline test module remains under `src/`.
+- Modified `AGENTS.md`, `PROGRESS.md`, `src/state.rs`, `src/timer.rs`, `src/ui/pages/timer.rs`, `src/ui/theme.rs`, and `tests/navigation.rs`; created `tests/common/mod.rs`, `tests/theme.rs`, and `tests/timer.rs`. No file was moved into `utils/`.
+- `cargo fmt --check`, `cargo check`, `cargo test`, and `rune check` passed. Cargo discovered and ran four test targets under `tests/`: navigation 4, page render 1, theme 1, timer 4 (10 total); binary unit target ran 0. Existing unused-code warnings remain. This architecture-only task did not rerun the GUI; the page render test executed the app headlessly.
+- Remaining limitations: tests access production modules through shared `#[path]` imports because this binary crate does not expose a library target. No timer UI or behavior was changed.
 
 # 9. Next Steps
 

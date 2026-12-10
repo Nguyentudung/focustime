@@ -85,17 +85,3 @@ pub fn destructive(dark: bool) -> Color {
 pub fn neutral(dark: bool) -> Color {
     secondary(dark)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn dark_surfaces_have_distinct_hierarchy_and_neutral_selection() {
-        assert!(background(true).luminance() < surface(true).luminance());
-        assert!(surface(true).luminance() < elevated(true).luminance());
-        assert!(elevated(true).luminance() < active_surface(true).luminance());
-        assert_ne!(active_surface(true), primary(true));
-        assert_eq!(text(true), Color::WHITE);
-    }
-}

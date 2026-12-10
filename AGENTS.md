@@ -127,3 +127,11 @@ Every agent must follow these rules:
 - Preserve enough technical context for another session or agent to continue without repeating previous work.
 
 **This document must always reflect the actual state of the repository, not the agent's assumptions.**
+
+# 11. Testing Directory Policy
+
+- All test code must reside under the root `tests/` directory.
+- Production files under `src/` must not contain inline `#[cfg(test)]` modules or embedded tests.
+- Every new feature must include appropriate tests under `tests/`.
+- Organize test files by feature or module; shared test setup may live under `tests/common/`.
+- All tests must be discovered and executable through `cargo test`.

@@ -40,32 +40,6 @@ impl Navigation {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{Navigation, Page, State, TimerMode};
-
-    #[test]
-    fn navigation_defaults_to_expanded_dashboard() {
-        let nav = Navigation::default();
-        assert_eq!(nav.page, Page::Dashboard);
-        assert!(nav.expanded);
-    }
-
-    #[test]
-    fn selecting_and_toggling_are_independent() {
-        let mut state = State::default();
-        state.timer.select_mode(TimerMode::LongBreak);
-        for page in [Page::Timer, Page::History, Page::Settings, Page::Dashboard] {
-            state.navigation.select(page);
-            assert_eq!(state.navigation.page, page);
-            state.navigation.toggle();
-            assert_eq!(state.navigation.page, page);
-        }
-        assert!(state.navigation.expanded);
-        assert_eq!(state.timer.mode, TimerMode::LongBreak);
-    }
-}
-
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum TypeButton {
     #[default]
@@ -74,22 +48,4 @@ pub enum TypeButton {
     Secondary,
     Ghost,
     Destructive,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
-pub enum TimerMode {
-    #[default]
-    Pomodoro,
-    ShortBreak,
-    LongBreak,
-}
-
-impl TimerMode {
-    pub fn seconds(self) -> u64 {
-        match self {
-            Self::Pomodoro => 1500,
-            Self::ShortBreak => 300,
-            Self::LongBreak => 900,
-        }
-    }
 }

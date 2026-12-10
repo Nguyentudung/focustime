@@ -1,9 +1,31 @@
-#[path = "../src/state.rs"]
-mod state;
-#[path = "../src/timer.rs"]
-mod timer;
+mod common;
+use common::timer;
 
-use state::{Navigation, Page, State, TimerMode};
+use common::{
+    state::{Navigation, Page, State},
+    timer::TimerMode,
+};
+
+#[test]
+fn navigation_defaults_to_expanded_dashboard() {
+    let nav = Navigation::default();
+    assert_eq!(nav.page, Page::Dashboard);
+    assert!(nav.expanded);
+}
+
+#[test]
+fn selecting_and_toggling_are_independent() {
+    let mut app = State::default();
+    app.timer.select_mode(TimerMode::LongBreak);
+    for page in [Page::Timer, Page::History, Page::Settings, Page::Dashboard] {
+        app.navigation.select(page);
+        assert_eq!(app.navigation.page, page);
+        app.navigation.toggle();
+        assert_eq!(app.navigation.page, page);
+    }
+    assert!(app.navigation.expanded);
+    assert_eq!(app.timer.mode, TimerMode::LongBreak);
+}
 
 #[test]
 fn navigation_transitions_preserve_shared_state() {

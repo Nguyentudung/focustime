@@ -1,4 +1,5 @@
-use crate::state::{State, TimerMode};
+use crate::state::State;
+use crate::timer::TimerMode;
 use crate::ui::components::{segmentedcontrol::segmentedcontrol, timercontrols::timercontrols};
 use crate::ui::theme;
 use crate::utils::time;
