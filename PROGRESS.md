@@ -19,26 +19,28 @@
 
 | Feature | Status | Test Status | Notes |
 |---|---|---|---|
-| Pomodoro Timer UI | Implemented | Not verified | Initial timer interface |
-| Timer Controls | Implemented | Not verified | Start / Reset |
-| Timer Mode Selection | Implemented | Not verified | Pomodoro / Short Break / Long Break |
+| Pomodoro Timer UI | Implemented | Verified | Rendered only on Timer page; initial 25:00 inspected |
+| Timer Controls | Implemented | Verified | Start, Pause, Resume, Reset use Rune logical clock |
+| Timer Mode Selection | Implemented | Verified | 25 / 5 / 15 minutes; mode changes reset and stop |
 | Sidebar Navigation | Implemented | Verified | Expanded/collapsed layout, page transitions, and timer mode retention inspected in Rune window on Xvfb |
 | Neutral Dark Theme and Navigation Styling | Implemented | Verified | Dark surface hierarchy and outlined/solid navigation states inspected in Rune window on Xvfb |
 | Sidebar Toggle Size and Alignment | Implemented | Verified | Expanded/collapsed toggle inspected in Rune window; collapsed glyph and nav glyph centers measured at 31.5 px |
+| Functional Countdown and Page Separation | Implemented | Verified in tests; partly verified at runtime | Timer owns controls; Dashboard, History, Settings have empty main content |
 
 > Implementation status and verification status must be tracked separately. Never mark a feature as fully verified without actual test results.
 
 # 3. Current Task
 
-- **Feature:** Sidebar Toggle Size and Alignment
+- **Feature:** Functional Pomodoro Timer
 - **Status:** Completed
-- **Description:** Toggle glyph size and collapsed alignment fixed and validated in Session 3. Awaiting review before another feature.
+- **Description:** Countdown and Timer-only UI implemented in Session 4. Awaiting user review before another feature.
 
 # 4. Pending Features
 
 - [x] Application navigation system.
 - [x] Collapsible sidebar.
-- [x] Dashboard integration with application shell.
+- [x] Dashboard integration with application shell (empty main content).
+- [x] Functional Pomodoro timer on Timer page.
 - [ ] Statistics page.
 - [ ] History page.
 - [ ] Settings page.
@@ -47,11 +49,11 @@
 
 | Test Category | Status | Notes |
 |---|---|---|
-| Rust Unit Tests | Passed | 2 navigation tests in `src/state.rs`; 1 dark surface hierarchy test in `src/ui/theme.rs` |
-| Integration Tests | Passed | `tests/navigation.rs` discovered by Cargo; 1 integration test (plus 2 included state tests). Existing `test/` was empty. |
+| Rust Unit Tests | Passed | 7 tests: 2 navigation, 4 deterministic timer, 1 theme |
+| Integration Tests | Passed | `tests/navigation.rs`: 8 discovered tests including included module tests; `tests/page_render.rs`: 1 headless render test for empty Dashboard and Timer controls |
 | Cargo Check | Passed | Existing unused-code warnings remain. |
 | Rune Check | Passed | Pins agree; Cargo check passed. |
-| Rune Dev | Verified | Launched with `--mode restart --no-interactive`; inspected expanded/collapsed toggle alignment on Xvfb and toggled both directions. |
+| Rune Dev | Launched | `rune dev --mode restart --no-interactive` opened under Xvfb. Headless Rune screenshots/tree and scripted clicks supplied visual and functional inspection; the live Xvfb window was not directly driven. |
 | Cargo Clippy | Not verified | |
 
 # 6. Known Issues
@@ -61,7 +63,7 @@
 # 7. Git Checkpoint
 
 - **Last user-approved commit:** Not recorded.
-- **Current working tree:** Modified `src/state.rs`, `src/ui/components/segmentedcontrol.rs`, `src/ui/mod.rs`, `src/ui/pages/dashboard.rs`, `src/ui/theme.rs`, `src/ui/view.rs`; untracked `AGENTS.md`, `PROGRESS.md`, `src/ui/sidebar.rs`, `tests/navigation.rs`. No commit or push.
+- **Current working tree:** Modified `src/main.rs`, `src/state.rs`, `src/ui/components/button.rs`, `src/ui/components/timercontrols.rs`, `src/ui/pages/dashboard.rs`, `src/ui/pages/mod.rs`, `src/ui/pages/timer.rs`, `src/ui/view.rs`, `src/utils/time.rs`, `tests/navigation.rs`, `PROGRESS.md`; new `src/timer.rs`, `tests/page_render.rs`. No commit or push.
 - **Agent commits:** Prohibited without explicit user approval.
 - **Agent pushes:** Prohibited without explicit user approval.
 
@@ -101,6 +103,16 @@
 - `cargo fmt --check`, `cargo check`, `cargo test` (3 unit tests and 3 tests in the integration target), and `rune check` passed. Existing unused-code warnings remain.
 - Launched `rune dev` on Xvfb, visually inspected expanded and collapsed states, and toggled both directions. In the collapsed screenshot, the toggle and all four nav glyphs had the same measured horizontal center at 31.5 pixels. No header identity warning appeared after the key fix.
 - Remaining limitation: the existing Start/Reset behavior and History/Settings content are still outside this task. No new toggle issue observed.
+
+## Session 4 – Functional Pomodoro Timer
+
+- Read both progress documents and inspected the pinned Rune source. Used `AppSpec::poll`, `Tx::clock`, and `Tx::wake_at` for scheduled updates. Timer state stores a logical clock start time and remaining seconds, so delayed redraws do not add countdown drift. No worker or parallel timer process is created.
+- Added `src/timer.rs` for typed mode state and transitions: start, pause, resume, reset, mode selection, zero completion, and clamped remaining time. At zero, Start begins a fresh session of the current mode. Changed Long Break from the existing 20 minutes to the requested 15 minutes.
+- Moved the timer interface into `src/ui/pages/timer.rs`. `src/ui/pages/dashboard.rs` now renders an empty main area; History and Settings use that same empty placeholder. Existing shell, sidebar, typography, colors, and controls remain.
+- Modified `src/main.rs`, `src/state.rs`, `src/ui/components/button.rs`, `src/ui/components/timercontrols.rs`, `src/ui/pages/dashboard.rs`, `src/ui/pages/mod.rs`, `src/ui/pages/timer.rs`, `src/ui/view.rs`, `src/utils/time.rs`, and `tests/navigation.rs`; added `src/timer.rs` and `tests/page_render.rs`.
+- `cargo fmt --check`, `cargo check`, `cargo test` (7 unit, 8 navigation target including included module tests, 1 page render integration), and `rune check` passed. Existing unused-code warnings remain.
+- Launched `rune dev --mode restart --no-interactive` on Xvfb. Inspected a Rune headless screenshot showing the existing dark layout, segmented control, 25:00 display, purple Start, and neutral Reset. Headless tree confirmed Dashboard has only an empty main content node and Timer contains the controls. Scripted virtual-clock clicks demonstrated countdown, Pause, Reset, switching to 05:00 and 15:00, and navigation away and back. Deterministic tests cover Resume and completion at zero. A full 25-minute real-time runtime completion was not observed, and the Xvfb window was not directly driven.
+- Remaining limitations: no notifications, automatic transitions, persistence, History, or Settings, as requested. No new verified issue recorded.
 
 # 9. Next Steps
 

@@ -1,8 +1,11 @@
 use crate::state::{Page, State};
 use crate::ui::theme;
-use rune::{Cx, El, TextStyle, col, row, text};
+use rune::{Cx, El, col, row};
 
-use super::{pages::dashboard, sidebar};
+use super::{
+    pages::{dashboard, timer},
+    sidebar,
+};
 
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let dark = match s.appearance {
@@ -11,9 +14,8 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         _ => cx.system_dark(),
     };
     let content = match s.navigation.page {
-        Page::Dashboard | Page::Timer => dashboard::view(s, cx),
-        Page::History => placeholder("History", dark),
-        Page::Settings => placeholder("Settings", dark),
+        Page::Dashboard | Page::History | Page::Settings => dashboard::view(dark),
+        Page::Timer => timer::view(s, cx),
     };
     row()
         .key("app-shell")
@@ -28,19 +30,5 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                 .min_w(0.0)
                 .h_full()
                 .child(content),
-        )
-}
-
-fn placeholder(title: &str, dark: bool) -> El {
-    col()
-        .key(title)
-        .w_full()
-        .h_full()
-        .fill(theme::background(dark))
-        .padding(32.0)
-        .child(
-            text(title)
-                .font(TextStyle::new(28.0, 700.0))
-                .color(theme::text(dark)),
         )
 }

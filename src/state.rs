@@ -2,7 +2,8 @@
 pub struct State {
     pub on: bool,
     pub appearance: usize,
-    pub time_mode: TimerMode,
+    pub timer: crate::timer::Timer,
+    pub clock: f64,
     pub navigation: Navigation,
 }
 
@@ -53,7 +54,7 @@ mod tests {
     #[test]
     fn selecting_and_toggling_are_independent() {
         let mut state = State::default();
-        state.time_mode = TimerMode::LongBreak;
+        state.timer.select_mode(TimerMode::LongBreak);
         for page in [Page::Timer, Page::History, Page::Settings, Page::Dashboard] {
             state.navigation.select(page);
             assert_eq!(state.navigation.page, page);
@@ -61,7 +62,7 @@ mod tests {
             assert_eq!(state.navigation.page, page);
         }
         assert!(state.navigation.expanded);
-        assert_eq!(state.time_mode, TimerMode::LongBreak);
+        assert_eq!(state.timer.mode, TimerMode::LongBreak);
     }
 }
 
@@ -81,4 +82,14 @@ pub enum TimerMode {
     Pomodoro,
     ShortBreak,
     LongBreak,
+}
+
+impl TimerMode {
+    pub fn seconds(self) -> u64 {
+        match self {
+            Self::Pomodoro => 1500,
+            Self::ShortBreak => 300,
+            Self::LongBreak => 900,
+        }
+    }
 }

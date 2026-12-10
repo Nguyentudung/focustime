@@ -1,6 +1,6 @@
 use crate::state::{State, TypeButton};
 use crate::ui::theme;
-use rune::El;
+use rune::{El, Tx};
 use rune_kit::{Button, ButtonMetrics, ButtonVariant, BySize, ControlSize, Kit};
 
 pub fn button(
@@ -9,7 +9,7 @@ pub fn button(
     button_type: TypeButton,
     width: f32,
     metrics: Option<ButtonMetrics>,
-    on_press: impl Fn(&mut State) + Clone + 'static,
+    on_press: impl Fn(&mut State, &mut Tx) + Clone + 'static,
 ) -> El {
     let mut k = Kit::neutral(dark);
 
@@ -84,7 +84,7 @@ pub fn button(
     Button::new(content)
         .variant(variant)
         .control_size(ControlSize::ExtraLarge)
-        .on_press(on_press)
+        .on_press_tx(on_press)
         .build(&k)
         .w(width)
 }
