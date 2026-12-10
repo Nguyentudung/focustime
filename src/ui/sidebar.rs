@@ -53,9 +53,9 @@ fn item(
     s: &State,
     k: &Kit,
     dark: bool,
+    expanded: bool,
 ) -> El {
     let active = s.navigation.page == page;
-    let expanded = s.navigation.expanded;
     let ink = theme::text(dark);
     let glyph = if active { solid } else { outlined };
     let mut content = row()
@@ -93,7 +93,7 @@ fn item(
         .on_press(move |state: &mut State| state.navigation.select(page))
 }
 
-pub fn view(s: &State, dark: bool) -> El {
+pub fn view(s: &State, dark: bool, compact: bool) -> El {
     let mut k = theme::kit(dark, &s.settings);
     let mut icon_metrics = IconButtonMetrics::kit(&k);
     icon_metrics.regular = IconButtonMetrics {
@@ -102,7 +102,7 @@ pub fn view(s: &State, dark: bool) -> El {
         icon: NAV_ICON_SIZE,
     };
     k.metrics.icon_button = Some(icon_metrics);
-    let expanded = s.navigation.expanded;
+    let expanded = s.navigation.expanded && !compact;
     let width = if expanded {
         EXPANDED_WIDTH
     } else {
@@ -124,7 +124,9 @@ pub fn view(s: &State, dark: bool) -> El {
         .on_press(|state: &mut State| state.navigation.toggle())
         .build(&k)
         .key("sidebar-toggle");
-    let header = if expanded {
+    let header = if compact {
+        row().w_full().h(56.0)
+    } else if expanded {
         row()
             .w_full()
             .h(56.0)
@@ -158,6 +160,7 @@ pub fn view(s: &State, dark: bool) -> El {
             s,
             &k,
             dark,
+            expanded,
         ))
         .child(item(
             Page::Timer,
@@ -167,6 +170,7 @@ pub fn view(s: &State, dark: bool) -> El {
             s,
             &k,
             dark,
+            expanded,
         ))
         .child(item(
             Page::History,
@@ -176,6 +180,7 @@ pub fn view(s: &State, dark: bool) -> El {
             s,
             &k,
             dark,
+            expanded,
         ))
         .child(item(
             Page::Settings,
@@ -185,5 +190,6 @@ pub fn view(s: &State, dark: bool) -> El {
             s,
             &k,
             dark,
+            expanded,
         ))
 }

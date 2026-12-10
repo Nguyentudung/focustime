@@ -4,7 +4,7 @@ use crate::{
     ui::{components::segmentedcontrol::segmentedcontrol, theme},
 };
 use rune::{El, ScrollSpec, TextStyle, col, el, row, text};
-use rune_kit::{Kit, SegmentedMetrics, Slider, Switch};
+use rune_kit::{ControlSize, Kit, SegmentedMetrics, Slider, Switch};
 
 fn label(value: impl Into<String>, dark: bool) -> El {
     text(value)
@@ -149,10 +149,12 @@ pub fn view(s: &State, dark: bool) -> El {
         dark,
         &["Auto", "Light", "Dark"],
         selected,
-        240.0,
+        245.0,
         Some(SegmentedMetrics {
-            height: 36.0,
-            radius: 10.0,
+            inset: 3.0,
+            gap: 3.0,
+            height: 40.0,
+            radius: 14.0,
             ..SegmentedMetrics::kit(&k)
         }),
         &s.settings,
@@ -235,6 +237,7 @@ pub fn view(s: &State, dark: bool) -> El {
     let reduce = Switch::new(s.settings.reduce_motion)
         .label("Reduce motion")
         .hide_label()
+        .control_size(ControlSize::Regular)
         .flat()
         .on_toggle(|state: &mut State| {
             state.settings.reduce_motion = !state.settings.reduce_motion;
@@ -282,21 +285,24 @@ pub fn view(s: &State, dark: bool) -> El {
         )
         .child(
             col()
+                .key("settings-scroll")
                 .w_full()
                 .grow(1.0)
                 .min_h(0.0)
                 .scroll(ScrollSpec::default())
                 .child(
-                    col()
-                        .w_full()
-                        .max_w(760.0)
-                        .px(26.0)
-                        .pb(32.0)
-                        .gap(25.0)
-                        .child(appearance)
-                        .child(general)
-                        .child(timer)
-                        .child(motion),
+                    row().w_full().center().child(
+                        col()
+                            .w_full()
+                            .max_w(760.0)
+                            .px(26.0)
+                            .pb(32.0)
+                            .gap(25.0)
+                            .child(appearance)
+                            .child(general)
+                            .child(timer)
+                            .child(motion),
+                    ),
                 ),
         )
 }

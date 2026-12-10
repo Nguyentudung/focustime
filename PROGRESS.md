@@ -30,15 +30,16 @@
 | Settings Motion | Implemented | Verified in headless interaction | Slider adjusts Rune Kit control motion; Reduce motion shortens control transitions |
 | Settings Theme Refinement | Implemented | Verified | Central semantic surfaces and neutral controls; current borderless treatment supersedes the earlier outlined treatment |
 | Borderless Settings Surfaces | Implemented | Verified | Appearance, General, Timer, and Motion cards match Sidebar pixels in Light and Dark; six accents inspected |
+| Responsive Shell and Settings Switch | Implemented | Verified | Auto-compact sidebar below 740 points; centered Settings cards, scrollable content, Regular Rune Kit switch; headless checks at four sizes in both themes |
 | Settings General | Pending | Not verified | Startup, tray and sounds require platform/audio integration; no inactive switches shown |
 
 > Implementation status and verification status must be tracked separately. Never mark a feature as fully verified without actual test results.
 
 # 3. Current Task
 
-- **Feature:** Borderless Settings surfaces
+- **Feature:** Responsive layout and Settings switch
 - **Status:** Completed
-- **Description:** Removed decorative borders and shadows, matched all Settings cards to the Sidebar surface, and verified Light/Dark rendering and six accents. General platform and sound integrations remain pending.
+- **Description:** Switched Reduce motion to Regular Rune Kit sizing, added adaptive sidebar behavior and centered Settings content, and verified layouts at four window sizes in Light and Dark. General platform and sound integrations remain pending.
 
 # 4. Pending Features
 
@@ -56,10 +57,10 @@
 | Test Category | Status | Notes |
 |---|---|---|
 | Source-Embedded Tests | None | No `#[cfg(test)]` modules or `#[test]` functions remain under `src/`. |
-| Cargo Test Targets | Passed | Navigation 4, page render 1, settings 3, theme 4, timer 4: 16 tests passed. |
+| Cargo Test Targets | Passed | Navigation 4, page render 1, responsive 1, settings 3, theme 4, timer 4: 17 tests passed. |
 | Cargo Check | Passed | Existing unused-code warnings remain. |
 | Rune Check | Passed | Pins agree; Cargo check passed. |
-| Rune Headless | Verified | Borderless Settings rendered in Light and Dark with all six accents; Timer inspected in Light and Dark. Pixel samples for all four Settings cards exactly matched Sidebar (`35,35,35` Dark; `255,255,255` Light). Earlier Dashboard, Timer, and Auto checks remain recorded. Live window not driven this session. |
+| Rune Headless | Verified | Dashboard, Timer, History and Settings checked at 1280×800, 1024×768, 800×600 and 600×500 in Light and Dark; no horizontal overflow nodes. Compact Settings scroll reached Motion; switch toggled and persisted in both themes. Resize sequence 1280→600→1280 changed sidebar 216→64→216. Live window not driven this session. |
 | Cargo Clippy | Not verified | |
 
 # 6. Known Issues
@@ -69,7 +70,7 @@
 # 7. Git Checkpoint
 
 - **Last user-approved commit:** Not recorded.
-- **Current working tree:** Settings implementation and refinement modify `src/main.rs`, `src/state.rs`, `src/timer.rs`, `src/ui/` components/pages/theme/view/sidebar, and tests; `src/settings.rs` and `tests/settings.rs` are untracked. Progress documents updated. No commit or push.
+- **Current working tree:** Modified `src/ui/pages/settings.rs`, `src/ui/sidebar.rs`, `src/ui/view.rs`, `AGENTS.md`, `PROGRESS.md`; new `tests/responsive.rs`. No commit or push.
 - **Agent commits:** Prohibited without explicit user approval.
 - **Agent pushes:** Prohibited without explicit user approval.
 
@@ -154,6 +155,15 @@
 - Derived subtle divider color from the shared surface and text roles. Adjusted the Light slider knob and off switch to distinct neutral fills after the no-border render showed them too faint.
 - `cargo check`, `cargo test` (16 tests), and `cargo fmt --check` passed. New theme test checks decorative Rune Kit borders and elevation are disabled. Existing unused-code warnings remain.
 - Inspected headless Settings renders in Light and Dark for all six accent colors and Timer renders in both themes. Pixel sampling found Sidebar, Appearance, General, Timer, and Motion fills exactly equal in each theme: `(35,35,35)` Dark and `(255,255,255)` Light; main area remained `(24,24,26)` and `(250,250,250)`. No ordinary card border or outline observed. Live window not driven.
+
+## Session 9 – Responsive Layout and Settings Switch
+
+- Inspected Rune `Cx::window_size`, layout constraints, scroll APIs and the existing Rune Kit `Switch`. The prior switch used Rune Kit's Mini size. Changed it to `ControlSize::Regular` (54×24) while retaining `Switch::flat`, semantic off/on colors and state callback. A scripted click in Dark and Light showed the current accent on the enabled track, a neutral off track, contrasting thumb and persisted `reduce_motion=true`.
+- The shell derives a compact navigation state from window width below 740 points, leaving about 524 points beside the 216-point expanded sidebar. The narrow sidebar is 64 points with four accessible icon destinations; the header toggle is omitted while auto-compact. The user's expanded preference remains intact when the window widens.
+- Centered the existing max-width Settings column in its scroll viewport and keyed that viewport for scripted scroll verification. The page keeps its section structure and settings behavior. Timer, Dashboard and History layouts needed no production changes after checking their behavior at the target sizes.
+- Rendered Settings and Timer at 1280×800, 1024×768, 800×600 and 600×500 in both Light and Dark. Dashboard and History trees were checked at the same sizes and themes. No horizontal overflow nodes were found. At 600×500, scrolling revealed all Timer rows, slider and switch with no overlap. A scripted 1280×800→600×500→1280×800 resize changed sidebar/main widths from 216/1064 to 64/536 and back.
+- Added `tests/responsive.rs` under the root `tests/` directory to verify compact/wide sidebar widths, main width, nav access, Switch role size and visibility after scrolling. `cargo check`, `cargo test` (17 tests) and `cargo fmt --check` passed. Existing unused-code warnings remain.
+- Remaining limitation: Dashboard and History still have empty main content by design, so this session verifies their shell and navigation layout rather than page-specific content. Live window was not driven; tests and visual inspection used Rune headless tooling.
 
 # 9. Next Steps
 

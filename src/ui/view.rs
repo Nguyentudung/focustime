@@ -7,7 +7,12 @@ use super::{
     sidebar,
 };
 
+// Preserve about 524 points for the Settings rows beside the expanded 216-point sidebar.
+const COMPACT_SIDEBAR_BELOW: f32 = 740.0;
+
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
+    let (window_width, _) = cx.window_size();
+    let compact_sidebar = window_width < COMPACT_SIDEBAR_BELOW;
     let dark = match s.settings.appearance {
         crate::settings::Appearance::Light => false,
         crate::settings::Appearance::Dark => true,
@@ -23,7 +28,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         .w_full()
         .h_full()
         .fill(theme::background(dark))
-        .child(sidebar::view(s, dark))
+        .child(sidebar::view(s, dark, compact_sidebar))
         .child(
             col()
                 .key("main-content")
