@@ -38,6 +38,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let display = time::format_time(duration);
 
     col()
+        .key("timer-page")
         .w_full()
         .h_full()
         .fill(theme::background(dark))
