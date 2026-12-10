@@ -4,19 +4,18 @@ use crate::ui::components::{segmentedcontrol::segmentedcontrol, timercontrols::t
 use crate::ui::theme;
 use crate::utils::time;
 use rune::{Cx, El, Tx, col};
-use rune_kit::{Kit, SegmentedMetrics};
+use rune_kit::SegmentedMetrics;
 
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let modes = ["Pomodoro", "Short break", "Long break"];
 
-    let dark = match s.appearance {
-        0 => cx.system_dark(),
-        1 => false,
-        2 => true,
-        _ => cx.system_dark(),
+    let dark = match s.settings.appearance {
+        crate::settings::Appearance::Auto => cx.system_dark(),
+        crate::settings::Appearance::Light => false,
+        crate::settings::Appearance::Dark => true,
     };
 
-    let k = Kit::neutral(dark);
+    let k = theme::kit(dark, &s.settings);
 
     let width = 328.0;
 
@@ -49,6 +48,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             selected,
             width,
             metrics,
+            &s.settings,
             |s: &mut State, i: usize, tx: &mut Tx| {
                 s.clock = tx.clock();
                 let mode = match i {
@@ -76,11 +76,9 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             ),
         )
         // khu vực nút điều khiển
-        .child(
-            col()
-                .w_full()
-                .h(96.0)
-                .center()
-                .child(timercontrols(dark, s.timer.is_running())),
-        )
+        .child(col().w_full().h(96.0).center().child(timercontrols(
+            dark,
+            s.timer.is_running(),
+            &s.settings,
+        )))
 }

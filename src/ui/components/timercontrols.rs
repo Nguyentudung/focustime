@@ -2,13 +2,14 @@ use crate::state::{State, TypeButton};
 use crate::ui::components::button::button;
 use rune::{El, row};
 
-pub fn timercontrols(dark: bool, running: bool) -> El {
+pub fn timercontrols(dark: bool, running: bool, settings: &crate::settings::Settings) -> El {
     let start = button(
         dark,
         if running { "Pause" } else { "Start" },
         TypeButton::Default,
         128.0,
         None,
+        settings,
         |s: &mut State, tx| {
             s.clock = tx.clock();
             if s.timer.is_running() {
@@ -28,6 +29,7 @@ pub fn timercontrols(dark: bool, running: bool) -> El {
         TypeButton::Secondary,
         128.0,
         None,
+        settings,
         |s: &mut State, _tx| {
             s.timer.reset();
         },

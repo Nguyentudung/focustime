@@ -19,39 +19,47 @@
 
 | Feature | Status | Test Status | Notes |
 |---|---|---|---|
-| Pomodoro Timer UI | Implemented | Not verified | Initial timer interface |
-| Timer Controls | Implemented | Not verified | Start / Reset |
-| Timer Mode Selection | Implemented | Not verified | Pomodoro / Short Break / Long Break |
+| Pomodoro Timer UI | Implemented | Verified | Rendered only on Timer page; initial 25:00 inspected |
+| Timer Controls | Implemented | Verified | Start, Pause, Resume, Reset use Rune logical clock |
+| Timer Mode Selection | Implemented | Verified | 25 / 5 / 15 minutes; mode changes reset and stop |
 | Sidebar Navigation | Implemented | Verified | Expanded/collapsed layout, page transitions, and timer mode retention inspected in Rune window on Xvfb |
 | Neutral Dark Theme and Navigation Styling | Implemented | Verified | Dark surface hierarchy and outlined/solid navigation states inspected in Rune window on Xvfb |
 | Sidebar Toggle Size and Alignment | Implemented | Verified | Expanded/collapsed toggle inspected in Rune window; collapsed glyph and nav glyph centers measured at 31.5 px |
+| Functional Countdown and Page Separation | Implemented | Verified in tests; partly verified at runtime | Timer owns controls; Dashboard and History have empty main content |
+| Settings Appearance and Timer | Implemented | Verified | Light/Dark, six accent choices, persisted durations and long-break interval; headless render and scripted interactions |
+| Settings Motion | Implemented | Verified in headless interaction | Slider adjusts Rune Kit control motion; Reduce motion shortens control transitions |
+| Settings Theme Refinement | Implemented | Verified | Central semantic surfaces and neutral controls; current borderless treatment supersedes the earlier outlined treatment |
+| Borderless Settings Surfaces | Implemented | Verified | Appearance, General, Timer, and Motion cards match Sidebar pixels in Light and Dark; six accents inspected |
+| Settings General | Pending | Not verified | Startup, tray and sounds require platform/audio integration; no inactive switches shown |
 
 > Implementation status and verification status must be tracked separately. Never mark a feature as fully verified without actual test results.
 
 # 3. Current Task
 
-- **Feature:** Sidebar Toggle Size and Alignment
+- **Feature:** Borderless Settings surfaces
 - **Status:** Completed
-- **Description:** Toggle glyph size and collapsed alignment fixed and validated in Session 3. Awaiting review before another feature.
+- **Description:** Removed decorative borders and shadows, matched all Settings cards to the Sidebar surface, and verified Light/Dark rendering and six accents. General platform and sound integrations remain pending.
 
 # 4. Pending Features
 
 - [x] Application navigation system.
 - [x] Collapsible sidebar.
-- [x] Dashboard integration with application shell.
+- [x] Dashboard integration with application shell (empty main content).
+- [x] Functional Pomodoro timer on Timer page.
 - [ ] Statistics page.
 - [ ] History page.
-- [ ] Settings page.
+- [x] Settings page appearance, timer, and motion controls.
+- [ ] General startup, tray and sound integrations.
 
 # 5. Testing Status
 
 | Test Category | Status | Notes |
 |---|---|---|
-| Rust Unit Tests | Passed | 2 navigation tests in `src/state.rs`; 1 dark surface hierarchy test in `src/ui/theme.rs` |
-| Integration Tests | Passed | `tests/navigation.rs` discovered by Cargo; 1 integration test (plus 2 included state tests). Existing `test/` was empty. |
+| Source-Embedded Tests | None | No `#[cfg(test)]` modules or `#[test]` functions remain under `src/`. |
+| Cargo Test Targets | Passed | Navigation 4, page render 1, settings 3, theme 4, timer 4: 16 tests passed. |
 | Cargo Check | Passed | Existing unused-code warnings remain. |
 | Rune Check | Passed | Pins agree; Cargo check passed. |
-| Rune Dev | Verified | Launched with `--mode restart --no-interactive`; inspected expanded/collapsed toggle alignment on Xvfb and toggled both directions. |
+| Rune Headless | Verified | Borderless Settings rendered in Light and Dark with all six accents; Timer inspected in Light and Dark. Pixel samples for all four Settings cards exactly matched Sidebar (`35,35,35` Dark; `255,255,255` Light). Earlier Dashboard, Timer, and Auto checks remain recorded. Live window not driven this session. |
 | Cargo Clippy | Not verified | |
 
 # 6. Known Issues
@@ -61,7 +69,7 @@
 # 7. Git Checkpoint
 
 - **Last user-approved commit:** Not recorded.
-- **Current working tree:** Modified `src/state.rs`, `src/ui/components/segmentedcontrol.rs`, `src/ui/mod.rs`, `src/ui/pages/dashboard.rs`, `src/ui/theme.rs`, `src/ui/view.rs`; untracked `AGENTS.md`, `PROGRESS.md`, `src/ui/sidebar.rs`, `tests/navigation.rs`. No commit or push.
+- **Current working tree:** Settings implementation and refinement modify `src/main.rs`, `src/state.rs`, `src/timer.rs`, `src/ui/` components/pages/theme/view/sidebar, and tests; `src/settings.rs` and `tests/settings.rs` are untracked. Progress documents updated. No commit or push.
 - **Agent commits:** Prohibited without explicit user approval.
 - **Agent pushes:** Prohibited without explicit user approval.
 
@@ -101,6 +109,51 @@
 - `cargo fmt --check`, `cargo check`, `cargo test` (3 unit tests and 3 tests in the integration target), and `rune check` passed. Existing unused-code warnings remain.
 - Launched `rune dev` on Xvfb, visually inspected expanded and collapsed states, and toggled both directions. In the collapsed screenshot, the toggle and all four nav glyphs had the same measured horizontal center at 31.5 pixels. No header identity warning appeared after the key fix.
 - Remaining limitation: the existing Start/Reset behavior and History/Settings content are still outside this task. No new toggle issue observed.
+
+## Session 4 – Functional Pomodoro Timer
+
+- Read both progress documents and inspected the pinned Rune source. Used `AppSpec::poll`, `Tx::clock`, and `Tx::wake_at` for scheduled updates. Timer state stores a logical clock start time and remaining seconds, so delayed redraws do not add countdown drift. No worker or parallel timer process is created.
+- Added `src/timer.rs` for typed mode state and transitions: start, pause, resume, reset, mode selection, zero completion, and clamped remaining time. At zero, Start begins a fresh session of the current mode. Changed Long Break from the existing 20 minutes to the requested 15 minutes.
+- Moved the timer interface into `src/ui/pages/timer.rs`. `src/ui/pages/dashboard.rs` now renders an empty main area; History and Settings use that same empty placeholder. Existing shell, sidebar, typography, colors, and controls remain.
+- Modified `src/main.rs`, `src/state.rs`, `src/ui/components/button.rs`, `src/ui/components/timercontrols.rs`, `src/ui/pages/dashboard.rs`, `src/ui/pages/mod.rs`, `src/ui/pages/timer.rs`, `src/ui/view.rs`, `src/utils/time.rs`, and `tests/navigation.rs`; added `src/timer.rs` and `tests/page_render.rs`.
+- `cargo fmt --check`, `cargo check`, `cargo test` (7 unit, 8 navigation target including included module tests, 1 page render integration), and `rune check` passed. Existing unused-code warnings remain.
+- Launched `rune dev --mode restart --no-interactive` on Xvfb. Inspected a Rune headless screenshot showing the existing dark layout, segmented control, 25:00 display, purple Start, and neutral Reset. Headless tree confirmed Dashboard has only an empty main content node and Timer contains the controls. Scripted virtual-clock clicks demonstrated countdown, Pause, Reset, switching to 05:00 and 15:00, and navigation away and back. Deterministic tests cover Resume and completion at zero. A full 25-minute real-time runtime completion was not observed, and the Xvfb window was not directly driven.
+- Remaining limitations: no notifications, automatic transitions, persistence, History, or Settings, as requested. No new verified issue recorded.
+
+## Session 5 – Timer Architecture and Test Organization
+
+- Reviewed the complete original `src/timer.rs`: it owned FocusTime mode selection, 25/5/15-minute defaults, remaining time, start/pause/reset/completion transitions, and wake deadlines. It used numeric logical clock inputs and contained no UI or Rune dependency; it imported `TimerMode` from `state.rs`, while `state.rs` held a `Timer`.
+- Kept `timer.rs` at the source root because its mode durations and transitions are application-specific business logic, not a general-purpose utility. Moved `TimerMode` into `timer.rs` to make the dependency one-way (`state` depends on `timer`), with no behavior change. `src/utils/time.rs` remains a general formatting helper. No further module split was needed.
+- Moved all seven inline tests from `src/state.rs`, `src/timer.rs`, and `src/ui/theme.rs` into `tests/navigation.rs`, `tests/timer.rs`, and `tests/theme.rs`. Retained the two existing navigation integration checks and `tests/page_render.rs`. Added `tests/common/mod.rs` for shared source-module imports. Tests use controlled clock values without sleeps; no test annotation or inline test module remains under `src/`.
+- Modified `AGENTS.md`, `PROGRESS.md`, `src/state.rs`, `src/timer.rs`, `src/ui/pages/timer.rs`, `src/ui/theme.rs`, and `tests/navigation.rs`; created `tests/common/mod.rs`, `tests/theme.rs`, and `tests/timer.rs`. No file was moved into `utils/`.
+- `cargo fmt --check`, `cargo check`, `cargo test`, and `rune check` passed. Cargo discovered and ran four test targets under `tests/`: navigation 4, page render 1, theme 1, timer 4 (10 total); binary unit target ran 0. Existing unused-code warnings remain. This architecture-only task did not rerun the GUI; the page render test executed the app headlessly.
+- Remaining limitations: tests access production modules through shared `#[path]` imports because this binary crate does not expose a library target. No timer UI or behavior was changed.
+
+## Session 6 – Settings
+
+- Inspected current state, theme, timer, navigation, pinned Rune Kit controls, and the supplied design image. Used existing segmented control, Switch and Slider; made section cards and color choices with Rune elements.
+- Added typed persisted settings in `src/settings.rs` with safe parsing, bounded values, and an atomic rename write to the user config directory. Defaults: Auto, Blue, 25/5/15 minutes, interval 4, motion 1.00×, Reduce motion off.
+- Settings page has centered title, Appearance, General, Timer and Motion sections, card surfaces, row dividers, six accent swatches, duration controls, slider and switch. Appearance and accent update immediately across application controls; timer durations apply on reset or to the next session. Completed focus sessions choose short break except every configured long-break interval; break completion returns to focus, awaiting Start.
+- General section explicitly shows startup, tray and sounds as unavailable because this build has no supporting integrations; no nonfunctional toggle was added.
+- `cargo fmt`, `cargo check`, `cargo test` (13 tests), and `rune check` passed. Existing unused-code warnings remain. Added settings persistence, bounds and interval tests under `tests/`.
+- Rendered Settings in Dark and Light with Rune headless tooling. Scripted selection of Light, Purple, 26-minute focus and Reduce motion, then confirmed persisted file and fresh-process reload. Live window was not driven. Animation speed slider was visually inspected but not dragged in the headless script.
+- Remaining: implement platform-specific launch-at-login and tray APIs, audio playback, and fuller motion policy across all app elements. No verified Settings defect recorded.
+
+## Session 7 – Settings Theme Refinement
+
+- Inspected `src/ui/theme.rs`, Rune Kit segmented-control color tokens, and the shell, sidebar, Timer, and Settings consumers before editing.
+- Kept established background, surface, elevated, active, text, and outline roles. Added theme-level border and divider colors derived by mixing elevated surface with text; added semantic muted text, neutral control surface, segmented track/selection, and accent ink helpers. Removed local hardcoded Settings border/divider colors.
+- Segmented controls now use the same neutral track and selected surface roles in both themes, with a restrained accent outline on selection. Duration buttons remain neutral. The filled Timer action uses the existing dark text token on every accent for legibility; the default `primary` role now agrees with the default Blue accent.
+- `cargo check`, `cargo test` (15 tests), and `cargo fmt --check` passed. New theme tests cover semantic hierarchy in both themes and ink contrast across all six accents. Existing unused-code warnings remain.
+- Inspected headless Settings screenshots for Blue, Purple, Pink, Orange, Green, and Gray in Light and Dark; inspected Timer with all six accents, and Dashboard and Timer in both themes. Compared Auto surface pixels against explicit Light/Dark and found matches. No layout or readability regression observed. Live window not driven.
+
+## Session 8 – Borderless Settings Surfaces
+
+- Reused `theme::surface(dark)`, the exact Sidebar fill, for all four Settings cards. Kept the main content background unchanged. Removed card `.border` and the selected accent swatch ring; a check mark inside the selected filled swatch now indicates selection.
+- Set Rune Kit decorative border colors transparent and cleared elevation shadows in the shared `theme::kit`; selected segmented controls remain distinguishable by neutral fill, while switches and sliders retain the accent. Kept the keyboard focus token for accessibility. Neutral duration controls retain their own fill.
+- Derived subtle divider color from the shared surface and text roles. Adjusted the Light slider knob and off switch to distinct neutral fills after the no-border render showed them too faint.
+- `cargo check`, `cargo test` (16 tests), and `cargo fmt --check` passed. New theme test checks decorative Rune Kit borders and elevation are disabled. Existing unused-code warnings remain.
+- Inspected headless Settings renders in Light and Dark for all six accent colors and Timer renders in both themes. Pixel sampling found Sidebar, Appearance, General, Timer, and Motion fills exactly equal in each theme: `(35,35,35)` Dark and `(255,255,255)` Light; main area remained `(24,24,26)` and `(250,250,250)`. No ordinary card border or outline observed. Live window not driven.
 
 # 9. Next Steps
 

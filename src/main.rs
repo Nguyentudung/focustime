@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+mod settings;
 mod state;
 mod timer;
 mod ui;
@@ -13,7 +14,7 @@ fn main() {
         poll: Some(|s, now, tx| {
             let before = s.timer.displayed_seconds(s.clock);
             s.clock = now;
-            let completed = s.timer.tick(now);
+            let completed = s.tick_timer(now);
             if let Some(due) = s.timer.next_wake(now) {
                 tx.wake_at(due);
             }

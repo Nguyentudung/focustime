@@ -3,18 +3,19 @@ use crate::ui::theme;
 use rune::{Cx, El, col, row};
 
 use super::{
-    pages::{dashboard, timer},
+    pages::{dashboard, settings, timer},
     sidebar,
 };
 
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
-    let dark = match s.appearance {
-        1 => false,
-        2 => true,
+    let dark = match s.settings.appearance {
+        crate::settings::Appearance::Light => false,
+        crate::settings::Appearance::Dark => true,
         _ => cx.system_dark(),
     };
     let content = match s.navigation.page {
-        Page::Dashboard | Page::History | Page::Settings => dashboard::view(dark),
+        Page::Dashboard | Page::History => dashboard::view(dark),
+        Page::Settings => settings::view(s, dark),
         Page::Timer => timer::view(s, cx),
     };
     row()

@@ -1,7 +1,7 @@
 use crate::state::{State, TypeButton};
 use crate::ui::theme;
 use rune::{El, Tx};
-use rune_kit::{Button, ButtonMetrics, ButtonVariant, BySize, ControlSize, Kit};
+use rune_kit::{Button, ButtonMetrics, ButtonVariant, BySize, ControlSize};
 
 pub fn button(
     dark: bool,
@@ -9,23 +9,24 @@ pub fn button(
     button_type: TypeButton,
     width: f32,
     metrics: Option<ButtonMetrics>,
+    settings: &crate::settings::Settings,
     on_press: impl Fn(&mut State, &mut Tx) + Clone + 'static,
 ) -> El {
-    let mut k = Kit::neutral(dark);
+    let mut k = theme::kit(dark, settings);
 
     // Chọn variant và tùy chỉnh màu sắc
     let variant = match button_type {
         // Primary
         TypeButton::Default => {
-            k.c.bg_icon_button_contrast = theme::primary(dark);
-            k.c.submit_fg = theme::text(true);
+            k.c.bg_icon_button_contrast = theme::accent_color(settings.accent);
+            k.c.submit_fg = theme::on_accent();
 
             ButtonVariant::Submit
         }
 
         // Outline
         TypeButton::Outline => {
-            k.c.text_base = theme::primary(dark);
+            k.c.text_base = theme::accent_color(settings.accent);
 
             ButtonVariant::Outline
         }
@@ -40,7 +41,7 @@ pub fn button(
 
         // Ghost
         TypeButton::Ghost => {
-            k.c.text_base = theme::primary(dark);
+            k.c.text_base = theme::accent_color(settings.accent);
 
             ButtonVariant::Ghost
         }

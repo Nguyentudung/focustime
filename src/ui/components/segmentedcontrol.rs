@@ -1,7 +1,7 @@
 use crate::state::State;
 use crate::ui::theme;
 use rune::{El, Tx};
-use rune_kit::{Kit, SegmentedControl, SegmentedMetrics};
+use rune_kit::{SegmentedControl, SegmentedMetrics};
 
 pub fn segmentedcontrol(
     dark: bool,
@@ -9,14 +9,13 @@ pub fn segmentedcontrol(
     selected: Option<usize>,
     width: f32,
     metrics: Option<SegmentedMetrics>,
+    settings: &crate::settings::Settings,
     on_pick: impl Fn(&mut State, usize, &mut Tx) + Clone + 'static,
 ) -> El {
-    let mut k = Kit::neutral(dark);
+    let mut k = theme::kit(dark, settings);
 
-    if dark {
-        k.c.layer_01 = theme::elevated(dark);
-        k.c.bg_base = theme::active_surface(dark);
-    }
+    k.c.layer_01 = theme::segmented_track(dark);
+    k.c.bg_base = theme::segmented_selected(dark);
 
     k.metrics.segmented = Some(metrics.unwrap_or_else(|| SegmentedMetrics::kit(&k)));
 

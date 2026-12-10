@@ -21,6 +21,7 @@ pub struct Timer {
     pub mode: TimerMode,
     remaining: f64,
     started_at: Option<f64>,
+    durations: [u32; 3],
 }
 
 impl Default for Timer {
@@ -29,11 +30,32 @@ impl Default for Timer {
             mode: TimerMode::Pomodoro,
             remaining: TimerMode::Pomodoro.seconds() as f64,
             started_at: None,
+            durations: [25, 5, 15],
         }
     }
 }
 
 impl Timer {
+    pub fn with_durations(focus: u32, short: u32, long: u32) -> Self {
+        let mut timer = Self::default();
+        timer.durations = [focus, short, long];
+        timer.reset();
+        timer
+    }
+    fn duration(&self) -> f64 {
+        let i = match self.mode {
+            TimerMode::Pomodoro => 0,
+            TimerMode::ShortBreak => 1,
+            TimerMode::LongBreak => 2,
+        };
+        (self.durations[i] * 60) as f64
+    }
+    pub fn set_durations(&mut self, focus: u32, short: u32, long: u32) {
+        self.durations = [focus, short, long];
+        if !self.is_running() {
+            self.reset();
+        }
+    }
     pub fn remaining(&self, now: f64) -> f64 {
         match self.started_at {
             Some(started) => (self.remaining - (now - started).max(0.0)).max(0.0),
@@ -66,7 +88,7 @@ impl Timer {
     }
 
     pub fn reset(&mut self) {
-        self.remaining = self.mode.seconds() as f64;
+        self.remaining = self.duration();
         self.started_at = None;
     }
 

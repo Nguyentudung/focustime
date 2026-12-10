@@ -94,7 +94,7 @@ fn item(
 }
 
 pub fn view(s: &State, dark: bool) -> El {
-    let mut k = Kit::neutral(dark);
+    let mut k = theme::kit(dark, &s.settings);
     let mut icon_metrics = IconButtonMetrics::kit(&k);
     icon_metrics.regular = IconButtonMetrics {
         size: NAV_ROW_HEIGHT,

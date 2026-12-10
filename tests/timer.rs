@@ -1,4 +1,5 @@
 mod common;
+use common::settings;
 use common::timer;
 
 use timer::{Timer, TimerMode};

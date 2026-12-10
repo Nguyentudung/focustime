@@ -1,4 +1,50 @@
+use crate::settings::Accent;
 use rune::Color;
+use rune_kit::Kit;
+
+pub fn accent_color(accent: Accent) -> Color {
+    let (r, g, b) = match accent {
+        Accent::Blue => (66, 145, 245),
+        Accent::Purple => (169, 112, 232),
+        Accent::Pink => (234, 79, 150),
+        Accent::Orange => (249, 143, 47),
+        Accent::Green => (53, 182, 112),
+        Accent::Gray => (142, 145, 152),
+    };
+    Color::p3(r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0)
+}
+
+/// Ink on a filled accent control. The dark text token stays legible on all six swatches.
+pub fn on_accent() -> Color {
+    text(false)
+}
+
+pub fn kit(dark: bool, settings: &crate::settings::Settings) -> Kit {
+    let mut k = Kit::neutral(dark);
+    k.c.bg_accent = accent_color(settings.accent);
+    // Keep ordinary controls flat; keyboard focus still uses the kit's focus token.
+    k.c.border_base = Color::TRANSPARENT;
+    k.c.border_strong = Color::TRANSPARENT;
+    k.c.border_weak = Color::TRANSPARENT;
+    k.c.border_hover = Color::TRANSPARENT;
+    k.c.border_muted = Color::TRANSPARENT;
+    k.elevation = Default::default();
+    if !dark {
+        // With rims and shadows removed, the light slider thumb and off switch
+        // need distinct neutral fills to remain visible on white cards.
+        k.c.knob = control_surface(false);
+        k.c.layer_04 = control_surface(false).mix(text(false), 0.15);
+    }
+    let factor = if settings.reduce_motion {
+        0.1
+    } else {
+        1.0 / settings.animation_speed
+    };
+    k.motion.control.duration *= factor;
+    k.motion.overlay.duration *= factor;
+    k.motion.disclosure.duration *= factor;
+    k
+}
 
 pub fn background(dark: bool) -> Color {
     if dark {
@@ -29,6 +75,34 @@ pub fn elevated(dark: bool) -> Color {
     }
 }
 
+pub fn divider(dark: bool) -> Color {
+    surface(dark).mix(text(dark), if dark { 0.055 } else { 0.04 })
+}
+
+pub fn muted_text(dark: bool) -> Color {
+    outline(dark)
+}
+
+pub fn control_surface(dark: bool) -> Color {
+    active_surface(dark)
+}
+
+pub fn segmented_track(dark: bool) -> Color {
+    if dark {
+        elevated(dark)
+    } else {
+        control_surface(dark)
+    }
+}
+
+pub fn segmented_selected(dark: bool) -> Color {
+    if dark {
+        control_surface(dark)
+    } else {
+        surface(dark)
+    }
+}
+
 pub fn active_surface(dark: bool) -> Color {
     if dark {
         // #404044
@@ -48,14 +122,8 @@ pub fn text(dark: bool) -> Color {
     }
 }
 
-pub fn primary(dark: bool) -> Color {
-    if dark {
-        // #705EFF
-        Color::p3(112.0 / 255.0, 94.0 / 255.0, 255.0 / 255.0)
-    } else {
-        // #2196F3
-        Color::p3(33.0 / 255.0, 150.0 / 255.0, 243.0 / 255.0)
-    }
+pub fn primary(_dark: bool) -> Color {
+    accent_color(Accent::Blue)
 }
 
 pub fn secondary(dark: bool) -> Color {
