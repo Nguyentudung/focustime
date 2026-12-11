@@ -1,0 +1,7 @@
+# Localization
+
+`src/localization/catalog.rs` registers the compiled Fluent resources from `locales/en-US.ftl` and `locales/vi-VN.ftl`. `loader.rs` turns each trusted resource into a Fluent bundle; malformed bundled data, invalid locale codes, or duplicate keys panic during initialization. `resolver.rs` caches bundles with `LazyLock` and resolves messages. `localization/mod.rs` re-exports the text and formatting functions used by pages and state.
+
+`text(locale, key)` retrieves a plain message. `text_with(locale, key, args)` supplies Fluent variables, checks the chosen locale first, then English, and returns the key itself if neither catalog has it. `format_count` supplies a plural-aware count; `format_speed` formats the motion multiplier using the locale's decimal separator. Fluent formatting errors are collected internally by the bundle call but are not returned to the caller.
+
+`Settings::locale` persists the language code. The Settings Select updates that value and saves it, causing the next Rune view to render translated strings. Product name and time numerals are not localized. To add a language, add a `.ftl` file, a `Locale` variant with code, label key, and decimal separator, and a catalog entry. Update the translation coverage test in `tests/localization.rs`. Source-local tests check missing-key behavior; integration tests check both resource sets, pluralization, live switching, persistence, and invalid-code fallback.

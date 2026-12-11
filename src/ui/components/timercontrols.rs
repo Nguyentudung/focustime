@@ -1,8 +1,11 @@
+//! Start, pause, resume, and reset controls for the active timer.
+
 use crate::localization as l10n;
 use crate::state::{State, TypeButton};
 use crate::ui::components::button::button;
 use rune::{El, row};
 
+/// Builds localized start/pause and reset actions for the current session.
 pub fn timercontrols(dark: bool, running: bool, settings: &crate::settings::Settings) -> El {
     let start_label = l10n::text(
         settings.locale,

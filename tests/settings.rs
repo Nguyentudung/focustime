@@ -1,21 +1,8 @@
-#[allow(dead_code)]
-#[path = "../src/font.rs"]
-mod font;
-#[allow(dead_code)]
-#[path = "../src/localization/mod.rs"]
-mod localization;
-#[allow(dead_code)]
-#[path = "../src/settings.rs"]
-mod settings;
-#[allow(dead_code)]
-#[path = "../src/state.rs"]
-mod state;
-#[allow(dead_code)]
-#[path = "../src/timer.rs"]
-mod timer;
-
-use settings::{Accent, Appearance, Locale, Settings};
-use timer::TimerMode;
+use focustime::{
+    settings::{Accent, Appearance, Locale, Settings},
+    state,
+    timer::TimerMode,
+};
 
 #[test]
 fn defaults_and_invalid_values_are_safe() {

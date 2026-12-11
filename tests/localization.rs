@@ -1,12 +1,8 @@
-#[path = "../src/localization/mod.rs"]
-mod localization;
-#[path = "../src/settings.rs"]
-mod settings;
+use focustime::{localization, settings::Locale};
 
 use std::{fs, path::Path, process::Command};
 
 use fluent_bundle::FluentArgs;
-use settings::Locale;
 
 fn visible(value: String) -> String {
     value.replace(['\u{2068}', '\u{2069}'], "")

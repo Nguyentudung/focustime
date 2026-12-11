@@ -1,8 +1,11 @@
+//! FocusTime button styling over Rune Kit Button.
+
 use crate::state::{State, TypeButton};
 use crate::ui::theme;
 use rune::{El, Tx};
 use rune_kit::{Button, ButtonMetrics, ButtonVariant, BySize, ControlSize};
 
+/// Builds a themed Rune Kit button with FocusTime variants and metrics.
 pub fn button(
     dark: bool,
     content: &str,

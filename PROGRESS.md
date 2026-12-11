@@ -36,15 +36,17 @@
 | Reusable Settings Select | Implemented | Verified headlessly in Light and Dark | Rune Kit Select with shared semantic theme colors; font and language pickers use it. |
 | English/Vietnamese Localization | Implemented | Verified headlessly on Linux | Fluent resources, live language switching, persistence, invalid-locale fallback, translated active UI strings. |
 | Original Typography Restoration | Implemented | Verified headlessly on Linux | System Default uses Rune's original Inter/ui-monospace slots; selected OS fonts change the family without changing text style metrics. |
+| Reusable UI Layout Components | Implemented | Verified in tests and headless renders | Shared page canvas and Settings group/row composition; all four pages inspected in Light/Dark and English/Vietnamese. |
+| Documentation and Source-Local Unit Tests | Implemented | Verified on Linux | Library target, Rustdoc and contributor guides, focused logic unit tests; original integration coverage retained. |
 | General Integrations | Pending | Not verified | Startup, tray and sounds require platform/audio integration; unused General Settings section removed. |
 
 > Implementation status and verification status must be tracked separately. Never mark a feature as fully verified without actual test results.
 
 # 3. Current Task
 
-- **Feature:** Typography regression fix
+- **Feature:** Documentation and testing improvement
 - **Status:** Completed
-- **Description:** Restored Rune's original Inter default instead of globally substituting the platform `system-ui` family. System Font Selection, localization, themes, Settings layout and Timer behavior remain intact. Windows/macOS runtime verification remains open.
+- **Description:** Added documented library modules, source-local unit tests and `docs/` guides. Existing integration tests now import the library normally. Behavior and appearance remain unchanged; live-window and Windows/macOS runtime verification remain open.
 
 # 4. Pending Features
 
@@ -63,12 +65,13 @@
 
 | Test Category | Status | Notes |
 |---|---|---|
-| Source-Embedded Tests | None | No `#[cfg(test)]` modules or `#[test]` functions remain under `src/`. |
-| Cargo Test Targets | Passed | Font 4, localization 3, navigation 4, page render 1, responsive 1, settings 3, theme 5, timer 4: 25 tests passed. |
-| Cargo Check | Passed | Existing unused-code warnings remain. |
+| Source-Local Unit Tests | Passed | 10 focused unit tests cover timer deadlines, settings bounds and I/O errors, locale loading/fallback, font escaping, and time formatting. |
+| Cargo Test Targets | Passed | 10 source-local unit tests and 26 retained integration tests: 36 total. |
+| Cargo Check | Passed | Offline check completed without warnings. |
 | Rune Check | Passed | Pins agree; Cargo check passed. |
-| Rune Headless | Verified on Linux | Current default text resolves to Inter across Sidebar, Settings, Timer and Select in Light/Dark and English/Vietnamese. Earlier `system-ui` resolved to DejaVu Sans here; Sidebar title width changed from 107.55 to 94.48 points with unchanged size, weight, line height and tracking. Font selection, reset and fallback checked in scripted tests. Live window and Windows/macOS not driven this session. |
-| Cargo Clippy | Not verified | |
+| Rune Headless | Verified on Linux | Dashboard, History, Timer and Settings rendered at 1080×660 in Light/Dark and English/Vietnamese (16 captures); visual montage inspected. Component layout test checks every page surface in both themes and Settings groups/controls. Existing font, locale, timer and responsive scripted tests passed. Live window and Windows/macOS not driven this session. |
+| Cargo Clippy | Passed | `--all-targets --all-features -- -D warnings`; no lint suppressions added. |
+| Rustdoc | Passed | `cargo doc --no-deps` with missing-doc and broken-intra-doc-link warnings denied. |
 
 # 6. Known Issues
 
@@ -77,7 +80,7 @@
 # 7. Git Checkpoint
 
 - **Last user-approved commit:** Not recorded.
-- **Current working tree:** Typography fix in `src/font.rs`, `src/main.rs`, `src/ui/pages/settings.rs` and `tests/font.rs`, alongside earlier Select/localization changes in `src/localization/`, `locales/`, `src/ui/components/select.rs`, existing UI/settings files, `tests/localization.rs`, `Cargo.toml` and `Cargo.lock`, plus these progress documents. Pre-existing `src/ui/theme.rs`, `tests/theme.rs`, `assets/logo/` remain. No commit or push.
+- **Current working tree:** Prior UI component refactor plus this session's `src/lib.rs`, source documentation/unit tests, `docs/` guides, README, integration-test import cleanup, and these progress documents. No commit or push.
 - **Agent commits:** Prohibited without explicit user approval.
 - **Agent pushes:** Prohibited without explicit user approval.
 
@@ -201,6 +204,23 @@
 - Extended `tests/font.rs` to compare configured defaults with `TextSystem::default`, check the default rendered family, confirm that a selected font preserves text style metrics, and verify live reset and missing-family fallback. `cargo check --offline`, `cargo test --offline` (25 passed) and `cargo fmt --check` passed; existing unused-code and test-module import warnings remain.
 - Inspected headless Sidebar, Settings, font dropdown and Timer screenshots in Light/Dark and English/Vietnamese. Every inspected text style resolved to Inter under System Default; Vietnamese diacritics and Timer numerals rendered clearly. The Sidebar title changed from DejaVu Sans width 107.55 to Inter width 94.48 points at the same 18-point size, 700 weight, 22.5-point line height and zero tracking. Live window and Windows/macOS runtime were not tested.
 
+## Session 14 – Reusable UI Layout Components
+
+- Reviewed every active page, Sidebar, shared components, theme tokens and Rune Kit control usage. Repeated page canvases and Settings section title/card/row/divider composition were the useful extraction points. Sidebar navigation already had one reusable local item helper; Rune Kit already supplies button, icon button, segmented, Select, Slider and Switch behavior.
+- Added `page_surface` for the full-size themed page canvas, used by Dashboard, History (through the shared empty Dashboard view), Timer and Settings. Added `settings_layout` with themed label, muted text, row and group composition. Settings now describes three groups as lists of content rows; group dividers are inserted centrally. Locale-specific labels and control callbacks stay in the Settings page.
+- Settings page shrank from 440 to 385 lines (55 lines, about 12.5%). No new dependency, theme token, visual metric, persistence format or timer state change.
+- Added `tests/component_layout.rs` to check all page surfaces in both themes and the Settings groups/controls. The full Cargo suite passed 26 tests; `cargo fmt --check`, `cargo check --offline` and `rune check` passed. Existing unused-code and test import warnings remain.
+- Rendered Dashboard, History, Timer and Settings at 1080×660 in Light/Dark and English/Vietnamese (16 captures). Inspected a visual montage and verified the existing sidebar, page fills, timer display and controls, Settings cards and translated text. Existing font, locale, responsive, settings and timer interaction tests passed. Live window and Windows/macOS runtime were not driven.
+
+## Session 15 – Documentation and Testing Improvement
+
+- Inventoried all source modules, component wrappers, pages, theme roles, and integration tests. Read the official Rust API Guidelines, Reference, Book, Rustdoc, and Clippy references before editing.
+- Added `src/lib.rs` so tests and Rustdoc use normal crate imports while `src/main.rs` retains the Rune event loop. Existing 26 integration tests were retained and switched away from `#[path]` source inclusion; obsolete `tests/common/mod.rs` was removed.
+- Isolated `tests/page_render.rs` from the user's saved config after a full-suite run encountered Vietnamese button labels while asserting English. Both headless commands now use the test's temporary config directory; no assertion or production behavior was weakened.
+- Added 10 focused `#[cfg(test)]` tests beside timer, settings, font, localization loader/resolver, and time formatting logic. They cover wake deadlines, duration edits, backward clock values, value boundaries, missing files and write errors, malformed bundled resources, missing translation keys, CSS font escaping, saved-name fallback, and long time formatting.
+- Documented public types, fields, functions, modules, and behavioral constraints with Rustdoc; added comments for logical-clock polling, timer wake scheduling, and translation fallback. Added `docs/architecture.md`, `timer.md`, `settings.md`, `localization.md`, `fonts.md`, `ui.md`, and `testing.md`; updated README links and commands.
+- `cargo fmt --check`, `cargo check --offline`, `cargo test --offline` (36 passed), `cargo clippy --all-targets --all-features -- -D warnings`, `cargo doc --no-deps` with missing-doc and broken-link lints denied, and `rune check` passed. Current Light/Dark Timer and Settings screenshots were pixel-identical to the prior UI-refactor captures. No live-window or Windows/macOS runtime test was performed this session.
+
 # 9. Next Steps
 
 1. Read `AGENTS.md` and verify the current project state.
@@ -227,10 +247,21 @@ Every agent must follow these rules:
 
 **This document must always reflect the actual state of the repository, not the agent's assumptions.**
 
-# 11. Testing Directory Policy
+# 11. Testing Convention
 
-- All test code must reside under the root `tests/` directory.
-- Production files under `src/` must not contain inline `#[cfg(test)]` modules or embedded tests.
-- Every new feature must include appropriate tests under `tests/`.
-- Organize test files by feature or module; shared test setup may live under `tests/common/`.
+- Put deterministic unit tests beside the logic they verify in `#[cfg(test)]` modules under `src/`.
+- Keep integration, persistence, and headless UI tests in the root `tests/` directory, importing the `focustime` library normally.
+- Add meaningful tests for new behavior without duplicating existing integration coverage.
 - All tests must be discovered and executable through `cargo test`.
+
+# 12. UI Component Convention
+
+- Put shared FocusTime layout patterns in `src/ui/components/`; use semantic colors from `ui::theme` and pass localized display strings from the page.
+- Use `page_surface` for full-size page backgrounds and `settings_group`/`setting_row` for Settings-style groups. Keep page-specific controls, callbacks and business state in their owning page or focused component.
+- Prefer existing Rune Kit controls for interaction behavior. Keep patterns local when they serve only one area, as with the Sidebar navigation item and Timer clock layout.
+
+# 13. Documentation Convention
+
+- Keep Rustdoc on public custom APIs and explain non-obvious behavior, error conditions, and panics where relevant.
+- Keep architecture, systems, UI component, and testing guides in `docs/`; link them from README. Update the relevant guide when behavior or boundaries change.
+- Use `AGENTS.md` and `PROGRESS.md` for implementation and verification status rather than repeating detailed technical guides.

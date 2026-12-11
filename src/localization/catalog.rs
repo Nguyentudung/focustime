@@ -1,3 +1,5 @@
+//! Compile-time registration of English and Vietnamese Fluent resources.
+
 use crate::settings::Locale;
 
 /// Add compiled locale files here; the loader and resolver are locale-independent.

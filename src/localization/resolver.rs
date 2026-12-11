@@ -1,3 +1,5 @@
+//! Lazy translation lookup with English and key-name fallback.
+
 use std::{collections::HashMap, sync::LazyLock};
 
 use fluent_bundle::FluentArgs;
@@ -22,16 +24,20 @@ fn bundle(locale: Locale) -> &'static Bundle {
         .expect("English locale is registered")
 }
 
+/// Looks up a Fluent message without arguments.
 pub fn text(locale: Locale, key: &str) -> String {
     text_with(locale, key, None)
 }
 
+/// Looks up and formats a message; falls back to English and then the key itself.
 pub fn text_with(locale: Locale, key: &str, args: Option<&FluentArgs<'_>>) -> String {
     let current = bundle(locale);
     let source = current
         .get_message(key)
         .and_then(|message| message.value())
         .map(|value| (current, value));
+    // A missing translation uses English; a missing key in both catalogs is
+    // returned verbatim so the UI exposes the resource gap.
     let source = source.or_else(|| {
         let english = bundle(Locale::English);
         english
@@ -46,15 +52,29 @@ pub fn text_with(locale: Locale, key: &str, args: Option<&FluentArgs<'_>>) -> St
     bundle.format_pattern(value, args, &mut errors).into_owned()
 }
 
+/// Formats a plural-aware count using the supplied Fluent message key.
 pub fn format_count(locale: Locale, key: &str, count: u32) -> String {
     let mut args = FluentArgs::new();
     args.set("count", count as i64);
     text_with(locale, key, Some(&args))
 }
 
+/// Formats the motion multiplier with the locale’s decimal separator.
 pub fn format_speed(locale: Locale, speed: f32) -> String {
     let number = format!("{speed:.2}").replace('.', &locale.decimal_separator().to_string());
     let mut args = FluentArgs::new();
     args.set("value", number);
     text_with(locale, "animation-speed-value", Some(&args))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unknown_translation_key_remains_visible_for_both_locales() {
+        for locale in Locale::SUPPORTED {
+            assert_eq!(text(locale, "not-a-focus-time-key"), "not-a-focus-time-key");
+        }
+    }
 }

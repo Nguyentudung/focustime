@@ -11,6 +11,8 @@ fn dashboard_is_empty_and_timer_owns_controls() {
     let app = env!("CARGO_BIN_EXE_focustime");
 
     let output = Command::new(app)
+        .env("XDG_CONFIG_HOME", &dir)
+        .env("APPDATA", &dir)
         .args(["--tree", dashboard.to_str().unwrap()])
         .output()
         .unwrap();
@@ -27,6 +29,8 @@ fn dashboard_is_empty_and_timer_owns_controls() {
     assert!(!dashboard_tree.contains("\"text\": \"Reset\""));
 
     let output = Command::new(app)
+        .env("XDG_CONFIG_HOME", &dir)
+        .env("APPDATA", &dir)
         .args([
             "--script",
             script.to_str().unwrap(),

@@ -1,5 +1,4 @@
-#[path = "../src/font.rs"]
-mod font;
+use focustime::font;
 
 use std::{fs, process::Command};
 

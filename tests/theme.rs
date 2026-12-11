@@ -1,13 +1,8 @@
-#[allow(dead_code)]
-#[path = "../src/ui/theme.rs"]
-mod theme;
-
-#[allow(dead_code)]
-#[path = "../src/settings.rs"]
-mod settings;
-
+use focustime::{
+    settings::{Accent, Settings},
+    ui::theme,
+};
 use rune::Color;
-use settings::Accent;
 
 #[test]
 fn dark_surfaces_have_distinct_hierarchy_and_neutral_selection() {
@@ -55,7 +50,7 @@ fn light_surfaces_separate_content_from_white_panels_without_changing_dark_token
 #[test]
 fn ordinary_kit_controls_have_no_decorative_border_or_elevation() {
     for dark in [false, true] {
-        let k = theme::kit(dark, &settings::Settings::default());
+        let k = theme::kit(dark, &Settings::default());
         assert_eq!(k.c.border_base.a, 0.0);
         assert_eq!(k.c.border_strong.a, 0.0);
         assert!(k.elevation.knob.is_empty());

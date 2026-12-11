@@ -1,19 +1,16 @@
 #![forbid(unsafe_code)]
 
-mod font;
-mod localization;
-mod settings;
-mod state;
-mod timer;
-mod ui;
-mod utils;
+//! FocusTime desktop entry point and Rune polling lifecycle.
 
+use focustime::{font, state, ui};
 use rune::AppSpec;
 
 fn main() {
     rune::run(AppSpec::<state::State> {
         scenes: &[("on", |s| s.on = true)],
         poll: Some(|s, now, tx| {
+            // Rune's original Inter default needs no override; only a restored
+            // explicit choice must be applied after the window is available.
             if !s.font_applied {
                 if let Some(family) = s.settings.font_family.as_deref() {
                     tx.set_font_families(font::sans_stack(Some(family)), font::DEFAULT_MONO);
@@ -21,6 +18,7 @@ fn main() {
                 s.font_applied = true;
             }
             let before = s.timer.displayed_seconds(s.clock);
+            // Derive elapsed time from Rune's logical clock, not redraw count.
             s.clock = now;
             let completed = s.tick_timer(now);
             if let Some(due) = s.timer.next_wake(now) {

@@ -1,12 +1,17 @@
+//! Timer page composition and mode selection.
+
 use crate::localization as l10n;
 use crate::state::State;
 use crate::timer::TimerMode;
-use crate::ui::components::{segmentedcontrol::segmentedcontrol, timercontrols::timercontrols};
+use crate::ui::components::{
+    page_surface::page_surface, segmentedcontrol::segmentedcontrol, timercontrols::timercontrols,
+};
 use crate::ui::theme;
 use crate::utils::time;
 use rune::{Cx, El, Tx, col};
 use rune_kit::SegmentedMetrics;
 
+/// Composes mode selection, countdown display, and timer actions.
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let locale = s.settings.locale;
     let modes = [
@@ -26,7 +31,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
 
     let width = 328.0;
 
-    // thiết lập cho segmentedcontrol
+    // Timer mode buttons use a taller, rounder track than the Settings picker.
     let metrics = Some(SegmentedMetrics {
         inset: 3.0,
         gap: 3.0,
@@ -43,12 +48,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
 
     let display = time::format_time(s.timer.displayed_seconds(s.clock));
 
-    col()
-        .key("timer-page")
-        .w_full()
-        .h_full()
-        .fill(theme::background(dark))
-        // khu vực Segmented Control
+    page_surface("timer-page", dark)
         .child(col().w_full().h(96.0).center().child(segmentedcontrol(
             dark,
             &mode_labels,
@@ -67,7 +67,6 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                 s.timer.select_mode(mode);
             },
         )))
-        // khu vực đồng hồ
         .child(
             col().w_full().grow(1.0).center().child(
                 col()
@@ -82,7 +81,6 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                     .grow(1.0),
             ),
         )
-        // khu vực nút điều khiển
         .child(col().w_full().h(96.0).center().child(timercontrols(
             dark,
             s.timer.is_running(),

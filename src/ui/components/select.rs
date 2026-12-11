@@ -1,13 +1,22 @@
+//! Shared font and language Select appearance and callback wiring.
+
 use crate::{settings::Settings, state::State, ui::theme};
 use rune::{El, Tx};
 use rune_kit::{Select, SelectAppearance, SelectOption, State as ControlState};
 
+/// State and visible choices for a FocusTime Select.
 pub struct SelectProps<'a> {
+    /// Stable Rune control identity.
     pub key: &'static str,
+    /// Localized accessibility label.
     pub label: String,
+    /// Values and display labels supplied by the caller.
     pub options: Vec<SelectOption>,
+    /// Currently selected value.
     pub current: &'a str,
+    /// Whether the popup is visible.
     pub open: bool,
+    /// Whether the control is unavailable.
     pub disabled: bool,
 }
 

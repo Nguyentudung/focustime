@@ -1,10 +1,4 @@
-mod common;
-use common::font;
-use common::localization;
-use common::settings;
-use common::timer;
-
-use timer::{Timer, TimerMode};
+use focustime::timer::{Timer, TimerMode};
 
 #[test]
 fn durations_and_initial_state() {

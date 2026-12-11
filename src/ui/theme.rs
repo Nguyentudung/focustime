@@ -1,7 +1,10 @@
+//! Semantic colors and Rune Kit styling for Light and Dark appearances.
+
 use crate::settings::Accent;
 use rune::Color;
 use rune_kit::Kit;
 
+/// Maps a selected accent to its color token.
 pub fn accent_color(accent: Accent) -> Color {
     let (r, g, b) = match accent {
         Accent::Blue => (66, 145, 245),
@@ -19,6 +22,7 @@ pub fn on_accent() -> Color {
     text(false)
 }
 
+/// Configures Rune Kit colors, borders, and motion from current settings.
 pub fn kit(dark: bool, settings: &crate::settings::Settings) -> Kit {
     let mut k = Kit::neutral(dark);
     k.c.bg_accent = accent_color(settings.accent);
@@ -46,6 +50,7 @@ pub fn kit(dark: bool, settings: &crate::settings::Settings) -> Kit {
     k
 }
 
+/// Returns the main page background.
 pub fn background(dark: bool) -> Color {
     if dark {
         // #18181A
@@ -56,6 +61,7 @@ pub fn background(dark: bool) -> Color {
     }
 }
 
+/// Returns the sidebar and Settings card surface.
 pub fn surface(dark: bool) -> Color {
     if dark {
         // #232323
@@ -66,6 +72,7 @@ pub fn surface(dark: bool) -> Color {
     }
 }
 
+/// Returns the raised neutral surface.
 pub fn elevated(dark: bool) -> Color {
     if dark {
         // #28272A
@@ -75,18 +82,22 @@ pub fn elevated(dark: bool) -> Color {
     }
 }
 
+/// Returns a subtle line color on card surfaces.
 pub fn divider(dark: bool) -> Color {
     surface(dark).mix(text(dark), if dark { 0.055 } else { 0.04 })
 }
 
+/// Returns secondary text color.
 pub fn muted_text(dark: bool) -> Color {
     outline(dark)
 }
 
+/// Returns the neutral control fill.
 pub fn control_surface(dark: bool) -> Color {
     active_surface(dark)
 }
 
+/// Returns the segmented control track fill.
 pub fn segmented_track(dark: bool) -> Color {
     if dark {
         elevated(dark)
@@ -95,6 +106,7 @@ pub fn segmented_track(dark: bool) -> Color {
     }
 }
 
+/// Returns the selected segment fill.
 pub fn segmented_selected(dark: bool) -> Color {
     if dark {
         control_surface(dark)
@@ -103,6 +115,7 @@ pub fn segmented_selected(dark: bool) -> Color {
     }
 }
 
+/// Returns the selected navigation and neutral-control fill.
 pub fn active_surface(dark: bool) -> Color {
     if dark {
         // #404044
@@ -112,6 +125,7 @@ pub fn active_surface(dark: bool) -> Color {
     }
 }
 
+/// Returns primary text color.
 pub fn text(dark: bool) -> Color {
     if dark {
         // #FFFFFF
@@ -122,14 +136,17 @@ pub fn text(dark: bool) -> Color {
     }
 }
 
+/// Returns the default blue accent color.
 pub fn primary(_dark: bool) -> Color {
     accent_color(Accent::Blue)
 }
 
+/// Returns the neutral secondary action fill.
 pub fn secondary(dark: bool) -> Color {
     active_surface(dark)
 }
 
+/// Returns the medium-contrast outline and muted ink color.
 pub fn outline(dark: bool) -> Color {
     if dark {
         // #A1A1AA
@@ -140,6 +157,7 @@ pub fn outline(dark: bool) -> Color {
     }
 }
 
+/// Returns the destructive action fill.
 pub fn destructive(dark: bool) -> Color {
     if dark {
         // #EF4444
@@ -150,6 +168,7 @@ pub fn destructive(dark: bool) -> Color {
     }
 }
 
+/// Returns the neutral secondary action fill.
 pub fn neutral(dark: bool) -> Color {
     secondary(dark)
 }

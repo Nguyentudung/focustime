@@ -1,3 +1,5 @@
+//! Fluent catalog access for the supported UI locales.
+
 mod catalog;
 mod loader;
 mod resolver;

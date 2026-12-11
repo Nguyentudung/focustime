@@ -1,10 +1,4 @@
-mod common;
-use common::font;
-use common::localization;
-use common::settings;
-use common::timer;
-
-use common::{
+use focustime::{
     state::{Navigation, Page, State},
     timer::TimerMode,
 };

@@ -1,8 +1,11 @@
+//! Neutral themed Rune Kit segmented control wrapper.
+
 use crate::state::State;
 use crate::ui::theme;
 use rune::{El, Tx};
 use rune_kit::{SegmentedControl, SegmentedMetrics};
 
+/// Builds a neutral segmented control with an optional selected index.
 pub fn segmentedcontrol(
     dark: bool,
     items: &[&str],

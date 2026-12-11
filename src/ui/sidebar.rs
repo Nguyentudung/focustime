@@ -1,3 +1,5 @@
+//! Responsive navigation sidebar and page-selection controls.
+
 use crate::localization as l10n;
 use crate::state::{Page, State};
 use crate::ui::theme;
@@ -46,20 +48,24 @@ const COLLAPSED_WIDTH: f32 = 64.0;
 const NAV_ICON_SIZE: f32 = 20.0;
 const NAV_ROW_HEIGHT: f32 = 44.0;
 
+struct NavContext<'a> {
+    state: &'a State,
+    kit: &'a Kit,
+    dark: bool,
+    expanded: bool,
+}
+
 fn item(
     page: Page,
     key: &'static str,
     message: &'static str,
     outlined: &'static Icon,
     solid: &'static Icon,
-    s: &State,
-    k: &Kit,
-    dark: bool,
-    expanded: bool,
+    ctx: &NavContext<'_>,
 ) -> El {
-    let label = l10n::text(s.settings.locale, message);
-    let active = s.navigation.page == page;
-    let ink = theme::text(dark);
+    let label = l10n::text(ctx.state.settings.locale, message);
+    let active = ctx.state.navigation.page == page;
+    let ink = theme::text(ctx.dark);
     let glyph = if active { solid } else { outlined };
     let mut content = row()
         .w_full()
@@ -67,9 +73,9 @@ fn item(
         .center_y()
         .radius(12.0)
         .fill(if active {
-            theme::active_surface(dark)
+            theme::active_surface(ctx.dark)
         } else {
-            theme::surface(dark)
+            theme::surface(ctx.dark)
         })
         .child(
             icon(glyph, NAV_ICON_SIZE)
@@ -77,7 +83,7 @@ fn item(
                 .color(ink)
                 .a11y_hidden(),
         );
-    if expanded {
+    if ctx.expanded {
         content = content.pl(14.0).gap(12.0).child(
             text(label.clone())
                 .font(TextStyle::new(15.0, if active { 650.0 } else { 400.0 }))
@@ -87,7 +93,8 @@ fn item(
     } else {
         content = content.center();
     }
-    k.interactive(content)
+    ctx.kit
+        .interactive(content)
         .key(key)
         .role("button")
         .label(label.clone())
@@ -96,6 +103,7 @@ fn item(
         .on_press(move |state: &mut State| state.navigation.select(page))
 }
 
+/// Renders navigation and uses the compact icon-only layout when requested.
 pub fn view(s: &State, dark: bool, compact: bool) -> El {
     let mut k = theme::kit(dark, &s.settings);
     let mut icon_metrics = IconButtonMetrics::kit(&k);
@@ -106,6 +114,12 @@ pub fn view(s: &State, dark: bool, compact: bool) -> El {
     };
     k.metrics.icon_button = Some(icon_metrics);
     let expanded = s.navigation.expanded && !compact;
+    let ctx = NavContext {
+        state: s,
+        kit: &k,
+        dark,
+        expanded,
+    };
     let width = if expanded {
         EXPANDED_WIDTH
     } else {
@@ -161,10 +175,7 @@ pub fn view(s: &State, dark: bool, compact: bool) -> El {
             "nav-dashboard",
             &DASHBOARD,
             &DASHBOARD_ACTIVE,
-            s,
-            &k,
-            dark,
-            expanded,
+            &ctx,
         ))
         .child(item(
             Page::Timer,
@@ -172,10 +183,7 @@ pub fn view(s: &State, dark: bool, compact: bool) -> El {
             "nav-timer",
             &TIMER,
             &TIMER_ACTIVE,
-            s,
-            &k,
-            dark,
-            expanded,
+            &ctx,
         ))
         .child(item(
             Page::History,
@@ -183,10 +191,7 @@ pub fn view(s: &State, dark: bool, compact: bool) -> El {
             "nav-history",
             &HISTORY,
             &HISTORY_ACTIVE,
-            s,
-            &k,
-            dark,
-            expanded,
+            &ctx,
         ))
         .child(item(
             Page::Settings,
@@ -194,9 +199,6 @@ pub fn view(s: &State, dark: bool, compact: bool) -> El {
             "nav-settings",
             &SETTINGS,
             &SETTINGS_ACTIVE,
-            s,
-            &k,
-            dark,
-            expanded,
+            &ctx,
         ))
 }

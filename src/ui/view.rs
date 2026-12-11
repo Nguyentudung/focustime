@@ -1,3 +1,5 @@
+//! Root shell that selects the visible page and responsive sidebar.
+
 use crate::state::{Page, State};
 use crate::ui::theme;
 use rune::{Cx, El, col, row};
@@ -10,6 +12,7 @@ use super::{
 // Preserve about 524 points for the Settings rows beside the expanded 216-point sidebar.
 const COMPACT_SIDEBAR_BELOW: f32 = 740.0;
 
+/// Selects the active page, system or explicit theme, and responsive sidebar.
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let (window_width, _) = cx.window_size();
     let compact_sidebar = window_width < COMPACT_SIDEBAR_BELOW;
