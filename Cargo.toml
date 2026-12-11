@@ -7,6 +7,7 @@ edition = "2024"
 hot = ["rune/hot"]
 
 [dependencies]
+fluent-bundle = "0.16"
 rune = { git = "https://github.com/anomalyco/rune", rev = "a691157d73b52354b6d4e7e8c9fb604dd6a4f895" }
 rune-kit = { git = "https://github.com/anomalyco/rune", rev = "a691157d73b52354b6d4e7e8c9fb604dd6a4f895" }
 
@@ -32,3 +33,10 @@ opt-level = 3
 
 [profile.rune-hot.package.fdeflate]
 opt-level = 3
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

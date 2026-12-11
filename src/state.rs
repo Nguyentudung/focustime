@@ -1,6 +1,10 @@
 pub struct State {
     pub on: bool,
     pub settings: crate::settings::Settings,
+    pub font_families: Vec<String>,
+    pub font_select_open: bool,
+    pub language_select_open: bool,
+    pub font_applied: bool,
     pub timer: crate::timer::Timer,
     pub clock: f64,
     pub navigation: Navigation,
@@ -9,7 +13,10 @@ pub struct State {
 
 impl Default for State {
     fn default() -> Self {
-        let settings = crate::settings::Settings::load();
+        let mut settings = crate::settings::Settings::load();
+        let font_families = crate::font::available_families();
+        settings.font_family =
+            crate::font::resolve_family(settings.font_family.as_deref(), &font_families);
         let timer = crate::timer::Timer::with_durations(
             settings.focus_minutes,
             settings.short_minutes,
@@ -18,6 +25,10 @@ impl Default for State {
         Self {
             on: false,
             settings,
+            font_families,
+            font_select_open: false,
+            language_select_open: false,
+            font_applied: false,
             timer,
             clock: 0.0,
             navigation: Navigation::default(),
@@ -29,7 +40,16 @@ impl Default for State {
 impl State {
     pub fn save_settings(&self) {
         if let Err(error) = self.settings.save() {
-            eprintln!("Could not save settings: {error}");
+            let mut args = fluent_bundle::FluentArgs::new();
+            args.set("error", error.to_string());
+            eprintln!(
+                "{}",
+                crate::localization::text_with(
+                    self.settings.locale,
+                    "error-save-settings",
+                    Some(&args)
+                )
+            );
         }
     }
     pub fn sync_timer_durations(&mut self) {

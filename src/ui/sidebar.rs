@@ -1,3 +1,4 @@
+use crate::localization as l10n;
 use crate::state::{Page, State};
 use crate::ui::theme;
 use rune::{El, Icon, TextStyle, col, icon, row, text};
@@ -47,7 +48,8 @@ const NAV_ROW_HEIGHT: f32 = 44.0;
 
 fn item(
     page: Page,
-    label: &'static str,
+    key: &'static str,
+    message: &'static str,
     outlined: &'static Icon,
     solid: &'static Icon,
     s: &State,
@@ -55,6 +57,7 @@ fn item(
     dark: bool,
     expanded: bool,
 ) -> El {
+    let label = l10n::text(s.settings.locale, message);
     let active = s.navigation.page == page;
     let ink = theme::text(dark);
     let glyph = if active { solid } else { outlined };
@@ -76,7 +79,7 @@ fn item(
         );
     if expanded {
         content = content.pl(14.0).gap(12.0).child(
-            text(label)
+            text(label.clone())
                 .font(TextStyle::new(15.0, if active { 650.0 } else { 400.0 }))
                 .color(ink)
                 .a11y_hidden(),
@@ -85,9 +88,9 @@ fn item(
         content = content.center();
     }
     k.interactive(content)
-        .key(label)
+        .key(key)
         .role("button")
-        .label(label)
+        .label(label.clone())
         .help(label)
         .focusable(true)
         .on_press(move |state: &mut State| state.navigation.select(page))
@@ -108,19 +111,19 @@ pub fn view(s: &State, dark: bool, compact: bool) -> El {
     } else {
         COLLAPSED_WIDTH
     };
+    let toggle_label = l10n::text(
+        s.settings.locale,
+        if expanded {
+            "nav-collapse-sidebar"
+        } else {
+            "nav-expand-sidebar"
+        },
+    );
     let toggle = IconButton::new(&PANEL)
         .variant(IconButtonVariant::GhostMuted)
         .control_size(ControlSize::Regular)
-        .label(if expanded {
-            "Collapse sidebar"
-        } else {
-            "Expand sidebar"
-        })
-        .help(if expanded {
-            "Collapse sidebar"
-        } else {
-            "Expand sidebar"
-        })
+        .label(toggle_label.clone())
+        .help(toggle_label)
         .on_press(|state: &mut State| state.navigation.toggle())
         .build(&k)
         .key("sidebar-toggle");
@@ -155,6 +158,7 @@ pub fn view(s: &State, dark: bool, compact: bool) -> El {
         .child(item(
             Page::Dashboard,
             "Dashboard",
+            "nav-dashboard",
             &DASHBOARD,
             &DASHBOARD_ACTIVE,
             s,
@@ -165,6 +169,7 @@ pub fn view(s: &State, dark: bool, compact: bool) -> El {
         .child(item(
             Page::Timer,
             "Timer",
+            "nav-timer",
             &TIMER,
             &TIMER_ACTIVE,
             s,
@@ -175,6 +180,7 @@ pub fn view(s: &State, dark: bool, compact: bool) -> El {
         .child(item(
             Page::History,
             "History",
+            "nav-history",
             &HISTORY,
             &HISTORY_ACTIVE,
             s,
@@ -185,6 +191,7 @@ pub fn view(s: &State, dark: bool, compact: bool) -> El {
         .child(item(
             Page::Settings,
             "Settings",
+            "nav-settings",
             &SETTINGS,
             &SETTINGS_ACTIVE,
             s,

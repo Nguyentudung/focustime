@@ -1,11 +1,21 @@
+use crate::localization as l10n;
 use crate::state::{State, TypeButton};
 use crate::ui::components::button::button;
 use rune::{El, row};
 
 pub fn timercontrols(dark: bool, running: bool, settings: &crate::settings::Settings) -> El {
+    let start_label = l10n::text(
+        settings.locale,
+        if running {
+            "action-pause"
+        } else {
+            "action-start"
+        },
+    );
+    let reset_label = l10n::text(settings.locale, "action-reset");
     let start = button(
         dark,
-        if running { "Pause" } else { "Start" },
+        &start_label,
         TypeButton::Default,
         128.0,
         None,
@@ -25,7 +35,7 @@ pub fn timercontrols(dark: bool, running: bool, settings: &crate::settings::Sett
 
     let reset = button(
         dark,
-        "Reset",
+        &reset_label,
         TypeButton::Secondary,
         128.0,
         None,

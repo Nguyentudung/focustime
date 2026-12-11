@@ -1,10 +1,18 @@
 use crate::{
-    settings::{Accent, Appearance},
+    font, localization as l10n,
+    settings::{Accent, Appearance, Locale},
     state::State,
-    ui::{components::segmentedcontrol::segmentedcontrol, theme},
+    ui::{
+        components::{
+            segmentedcontrol::segmentedcontrol,
+            select::{SelectProps, select},
+        },
+        theme,
+    },
 };
+use fluent_bundle::FluentArgs;
 use rune::{El, ScrollSpec, TextStyle, col, el, row, text};
-use rune_kit::{ControlSize, Kit, SegmentedMetrics, Slider, Switch};
+use rune_kit::{ControlSize, Kit, SegmentedMetrics, SelectOption, Slider, Switch, root};
 
 fn label(value: impl Into<String>, dark: bool) -> El {
     text(value)
@@ -19,7 +27,7 @@ fn muted(value: impl Into<String>, dark: bool) -> El {
 fn divider(dark: bool) -> El {
     el().w_full().h(1.0).fill(theme::divider(dark))
 }
-fn setting_row(name: &'static str, control: El, dark: bool) -> El {
+fn setting_row(name: String, control: El, dark: bool) -> El {
     row()
         .w_full()
         .h(58.0)
@@ -28,7 +36,7 @@ fn setting_row(name: &'static str, control: El, dark: bool) -> El {
         .child(label(name, dark).grow(1.0))
         .child(control)
 }
-fn section(name: &'static str, card: El, dark: bool) -> El {
+fn section(name: String, card: El, dark: bool) -> El {
     col()
         .w_full()
         .gap(10.0)
@@ -42,14 +50,18 @@ fn section(name: &'static str, card: El, dark: bool) -> El {
 }
 fn color_options(s: &State, k: &Kit) -> El {
     let mut options = row().gap(9.0).center_y();
-    for (name, accent) in [
-        ("Blue", Accent::Blue),
-        ("Purple", Accent::Purple),
-        ("Pink", Accent::Pink),
-        ("Orange", Accent::Orange),
-        ("Green", Accent::Green),
-        ("Gray", Accent::Gray),
+    let locale = s.settings.locale;
+    for (key, message, accent) in [
+        ("Blue", "accent-blue", Accent::Blue),
+        ("Purple", "accent-purple", Accent::Purple),
+        ("Pink", "accent-pink", Accent::Pink),
+        ("Orange", "accent-orange", Accent::Orange),
+        ("Green", "accent-green", Accent::Green),
+        ("Gray", "accent-gray", Accent::Gray),
     ] {
+        let mut args = FluentArgs::new();
+        args.set("color", l10n::text(locale, message));
+        let accessibility_label = l10n::text_with(locale, "settings-accent-option", Some(&args));
         let selected = s.settings.accent == accent;
         let mut dot = el()
             .size(
@@ -69,9 +81,9 @@ fn color_options(s: &State, k: &Kit) -> El {
         let button = el().size(33.0, 33.0).radius(17.0).center().child(dot);
         options = options.child(
             k.interactive(button)
-                .key(name)
+                .key(key)
                 .role("button")
-                .label(format!("Accent color {name}"))
+                .label(accessibility_label)
                 .focusable(true)
                 .on_press(move |state: &mut State| {
                     state.settings.accent = accent;
@@ -82,11 +94,13 @@ fn color_options(s: &State, k: &Kit) -> El {
     options
 }
 fn duration_row(
-    name: &'static str,
+    id: &'static str,
+    name: String,
     value: u32,
     min: u32,
     max: u32,
     kind: u8,
+    locale: Locale,
     dark: bool,
     k: &Kit,
 ) -> El {
@@ -100,12 +114,24 @@ fn duration_row(
             .child(label(symbol, dark));
         let button = k
             .interactive(button)
-            .key(format!("{name}-{symbol}"))
+            .key(format!("{id}-{symbol}"))
             .role("button")
-            .label(format!(
-                "{} {name}",
-                if delta < 0 { "Decrease" } else { "Increase" }
-            ))
+            .label({
+                let mut args = FluentArgs::new();
+                args.set(
+                    "action",
+                    l10n::text(
+                        locale,
+                        if delta < 0 {
+                            "action-decrease"
+                        } else {
+                            "action-increase"
+                        },
+                    ),
+                );
+                args.set("setting", name.clone());
+                l10n::text_with(locale, "settings-adjust-value", Some(&args))
+            })
             .focusable(true)
             .on_press(move |state: &mut State| {
                 let field = match kind {
@@ -124,11 +150,15 @@ fn duration_row(
         if delta > 0 {
             control = control.child(
                 label(
-                    if kind == 3 {
-                        format!("{value} sessions")
-                    } else {
-                        format!("{value} min")
-                    },
+                    l10n::format_count(
+                        locale,
+                        if kind == 3 {
+                            "sessions-count"
+                        } else {
+                            "minutes-count"
+                        },
+                        value,
+                    ),
                     dark,
                 )
                 .w(77.0),
@@ -139,15 +169,93 @@ fn duration_row(
     setting_row(name, control, dark)
 }
 pub fn view(s: &State, dark: bool) -> El {
+    let locale = s.settings.locale;
     let k = theme::kit(dark, &s.settings);
+    let mut layer = Vec::new();
+    let font_options = std::iter::once(SelectOption::new(
+        "",
+        l10n::text(locale, "settings-font-system-default"),
+    ))
+    .chain(
+        s.font_families
+            .iter()
+            .map(|family| SelectOption::new(family.clone(), family.clone())),
+    )
+    .collect::<Vec<_>>();
+    let font_select = select(
+        SelectProps {
+            key: "font-family",
+            label: l10n::text(locale, "settings-font-family"),
+            options: font_options,
+            current: s.settings.font_family.as_deref().unwrap_or(""),
+            open: s.font_select_open,
+            disabled: false,
+        },
+        dark,
+        &s.settings,
+        &mut layer,
+        |state: &mut State| {
+            state.language_select_open = false;
+            state.font_select_open = !state.font_select_open;
+        },
+        |state: &mut State| state.font_select_open = false,
+        |state: &mut State, family, tx| {
+            state.font_select_open = false;
+            state.settings.font_family = (!family.is_empty()).then(|| family.to_owned());
+            tx.set_font_families(
+                font::sans_stack(state.settings.font_family.as_deref()),
+                font::DEFAULT_MONO,
+            );
+            state.font_applied = true;
+            state.save_settings();
+        },
+    );
+    let language_select = select(
+        SelectProps {
+            key: "language",
+            label: l10n::text(locale, "settings-language"),
+            options: Locale::SUPPORTED
+                .iter()
+                .map(|language| {
+                    SelectOption::new(language.code(), l10n::text(locale, language.label_key()))
+                })
+                .collect(),
+            current: locale.code(),
+            open: s.language_select_open,
+            disabled: false,
+        },
+        dark,
+        &s.settings,
+        &mut layer,
+        |state: &mut State| {
+            state.font_select_open = false;
+            state.language_select_open = !state.language_select_open;
+        },
+        |state: &mut State| state.language_select_open = false,
+        |state: &mut State, code, _| {
+            state.language_select_open = false;
+            state.settings.locale = Locale::from_code(code);
+            state.save_settings();
+        },
+    );
     let selected = Some(match s.settings.appearance {
         Appearance::Auto => 0,
         Appearance::Light => 1,
         Appearance::Dark => 2,
     });
+    let theme_labels = [
+        l10n::text(locale, "settings-theme-auto"),
+        l10n::text(locale, "settings-theme-light"),
+        l10n::text(locale, "settings-theme-dark"),
+    ];
+    let theme_items = [
+        theme_labels[0].as_str(),
+        theme_labels[1].as_str(),
+        theme_labels[2].as_str(),
+    ];
     let theme_control = segmentedcontrol(
         dark,
-        &["Auto", "Light", "Dark"],
+        &theme_items,
         selected,
         245.0,
         Some(SegmentedMetrics {
@@ -168,65 +276,93 @@ pub fn view(s: &State, dark: bool) -> El {
         },
     );
     let appearance = section(
-        "Appearance",
+        l10n::text(locale, "settings-appearance"),
         col()
             .w_full()
-            .child(setting_row("Theme", theme_control, dark))
+            .child(setting_row(
+                l10n::text(locale, "settings-theme"),
+                theme_control,
+                dark,
+            ))
             .child(divider(dark))
-            .child(setting_row("Accent color", color_options(s, &k), dark)),
+            .child(setting_row(
+                l10n::text(locale, "settings-accent-color"),
+                color_options(s, &k),
+                dark,
+            ))
+            .child(divider(dark))
+            .child(setting_row(
+                l10n::text(locale, "settings-font"),
+                font_select,
+                dark,
+            ))
+            .child(divider(dark))
+            .child(setting_row(
+                l10n::text(locale, "settings-language"),
+                language_select,
+                dark,
+            )),
         dark,
     );
     let timer = section(
-        "Timer",
+        l10n::text(locale, "settings-timer"),
         col()
             .w_full()
             .child(duration_row(
-                "Default focus duration",
+                "focus-duration",
+                l10n::text(locale, "settings-focus-duration"),
                 s.settings.focus_minutes,
                 1,
                 180,
                 0,
+                locale,
                 dark,
                 &k,
             ))
             .child(divider(dark))
             .child(duration_row(
-                "Short break duration",
+                "short-break-duration",
+                l10n::text(locale, "settings-short-break-duration"),
                 s.settings.short_minutes,
                 1,
                 60,
                 1,
+                locale,
                 dark,
                 &k,
             ))
             .child(divider(dark))
             .child(duration_row(
-                "Long break duration",
+                "long-break-duration",
+                l10n::text(locale, "settings-long-break-duration"),
                 s.settings.long_minutes,
                 1,
                 120,
                 2,
+                locale,
                 dark,
                 &k,
             ))
             .child(divider(dark))
             .child(duration_row(
-                "Long break interval",
+                "long-break-interval",
+                l10n::text(locale, "settings-long-break-interval"),
                 s.settings.long_interval,
                 2,
                 12,
                 3,
+                locale,
                 dark,
                 &k,
             )),
         dark,
     );
-    let speed = format!("{:.2}×", s.settings.animation_speed);
+    let speed = l10n::format_speed(locale, s.settings.animation_speed);
     let slider = Slider::new("animation-speed", s.settings.animation_speed)
         .range(0.5..=2.0)
         .step(0.05)
         .width(180.0)
-        .label("Animation speed")
+        .label(l10n::text(locale, "settings-animation-speed"))
         .hide_label()
         .value_text(speed.clone())
         .on_change(|state: &mut State, value, _| {
@@ -235,7 +371,7 @@ pub fn view(s: &State, dark: bool) -> El {
         })
         .build(&k);
     let reduce = Switch::new(s.settings.reduce_motion)
-        .label("Reduce motion")
+        .label(l10n::text(locale, "settings-reduce-motion"))
         .hide_label()
         .control_size(ControlSize::Regular)
         .flat()
@@ -246,11 +382,11 @@ pub fn view(s: &State, dark: bool) -> El {
         .build(&k)
         .key("reduce-motion");
     let motion = section(
-        "Motion",
+        l10n::text(locale, "settings-motion"),
         col()
             .w_full()
             .child(setting_row(
-                "Animation speed",
+                l10n::text(locale, "settings-animation-speed"),
                 row()
                     .center_y()
                     .gap(14.0)
@@ -259,18 +395,14 @@ pub fn view(s: &State, dark: bool) -> El {
                 dark,
             ))
             .child(divider(dark))
-            .child(setting_row("Reduce motion", reduce, dark)),
+            .child(setting_row(
+                l10n::text(locale, "settings-reduce-motion"),
+                reduce,
+                dark,
+            )),
         dark,
     );
-    let general = section(
-        "General",
-        col().w_full().py(16.0).child(muted(
-            "Launch at login, system tray and sounds are unavailable in this build.",
-            dark,
-        )),
-        dark,
-    );
-    col()
+    let body = col()
         .key("settings-page")
         .w_full()
         .h_full()
@@ -278,7 +410,7 @@ pub fn view(s: &State, dark: bool) -> El {
         .fill(theme::background(dark))
         .child(
             row().w_full().h(62.0).center().child(
-                text("Settings")
+                text(l10n::text(locale, "settings-title"))
                     .font(TextStyle::new(22.0, 700.0))
                     .color(theme::text(dark)),
             ),
@@ -299,10 +431,10 @@ pub fn view(s: &State, dark: bool) -> El {
                             .pb(32.0)
                             .gap(25.0)
                             .child(appearance)
-                            .child(general)
                             .child(timer)
                             .child(motion),
                     ),
                 ),
-        )
+        );
+    root(body, layer)
 }

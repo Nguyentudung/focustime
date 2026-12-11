@@ -1,4 +1,10 @@
 #[allow(dead_code)]
+#[path = "../src/font.rs"]
+mod font;
+#[allow(dead_code)]
+#[path = "../src/localization/mod.rs"]
+mod localization;
+#[allow(dead_code)]
 #[path = "../src/settings.rs"]
 mod settings;
 #[allow(dead_code)]
@@ -8,7 +14,7 @@ mod state;
 #[path = "../src/timer.rs"]
 mod timer;
 
-use settings::{Accent, Appearance, Settings};
+use settings::{Accent, Appearance, Locale, Settings};
 use timer::TimerMode;
 
 #[test]
@@ -16,6 +22,7 @@ fn defaults_and_invalid_values_are_safe() {
     let defaults = Settings::default();
     assert_eq!(defaults.accent, Accent::Blue);
     assert_eq!(defaults.appearance, Appearance::Auto);
+    assert_eq!(defaults.locale, Locale::English);
     assert_eq!(defaults.focus_minutes, 25);
     assert_eq!(defaults.animation_speed, 1.0);
     let parsed = Settings::parse(
@@ -27,6 +34,7 @@ fn defaults_and_invalid_values_are_safe() {
     assert_eq!(parsed.long_interval, 8);
     assert_eq!(parsed.animation_speed, 1.0);
     assert!(parsed.reduce_motion);
+    assert_eq!(Settings::parse("locale=unknown\n").locale, Locale::English);
 }
 
 #[test]
@@ -60,6 +68,8 @@ fn settings_round_trip_on_disk() {
     let expected = Settings {
         appearance: Appearance::Light,
         accent: Accent::Pink,
+        locale: Locale::Vietnamese,
+        font_family: Some("Noto Sans".to_owned()),
         focus_minutes: 42,
         short_minutes: 7,
         long_minutes: 18,

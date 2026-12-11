@@ -31,15 +31,20 @@
 | Settings Theme Refinement | Implemented | Verified | Central semantic surfaces and neutral controls; current borderless treatment supersedes the earlier outlined treatment |
 | Borderless Settings Surfaces | Implemented | Verified | Appearance, General, Timer, and Motion cards match Sidebar pixels in Light and Dark; six accents inspected |
 | Responsive Shell and Settings Switch | Implemented | Verified | Auto-compact sidebar below 740 points; centered Settings cards, scrollable content, Regular Rune Kit switch; headless checks at four sizes in both themes |
-| Settings General | Pending | Not verified | Startup, tray and sounds require platform/audio integration; no inactive switches shown |
+| Light Theme Surface Depth | Implemented | Verified | Shared main background changed to soft off-white; white sidebar and cards, neutral controls, and unchanged Dark surfaces inspected headlessly |
+| System Font Selection | Implemented | Verified on Linux; source-reviewed for Windows/macOS | Rune enumerates installed families; Settings Select applies the chosen family live, persists it, and falls back to System Default when missing. No new dependency or app font asset. |
+| Reusable Settings Select | Implemented | Verified headlessly in Light and Dark | Rune Kit Select with shared semantic theme colors; font and language pickers use it. |
+| English/Vietnamese Localization | Implemented | Verified headlessly on Linux | Fluent resources, live language switching, persistence, invalid-locale fallback, translated active UI strings. |
+| Original Typography Restoration | Implemented | Verified headlessly on Linux | System Default uses Rune's original Inter/ui-monospace slots; selected OS fonts change the family without changing text style metrics. |
+| General Integrations | Pending | Not verified | Startup, tray and sounds require platform/audio integration; unused General Settings section removed. |
 
 > Implementation status and verification status must be tracked separately. Never mark a feature as fully verified without actual test results.
 
 # 3. Current Task
 
-- **Feature:** Responsive layout and Settings switch
+- **Feature:** Typography regression fix
 - **Status:** Completed
-- **Description:** Switched Reduce motion to Regular Rune Kit sizing, added adaptive sidebar behavior and centered Settings content, and verified layouts at four window sizes in Light and Dark. General platform and sound integrations remain pending.
+- **Description:** Restored Rune's original Inter default instead of globally substituting the platform `system-ui` family. System Font Selection, localization, themes, Settings layout and Timer behavior remain intact. Windows/macOS runtime verification remains open.
 
 # 4. Pending Features
 
@@ -50,6 +55,8 @@
 - [ ] Statistics page.
 - [ ] History page.
 - [x] Settings page appearance, timer, and motion controls.
+- [x] System font selection in Settings.
+- [x] Reusable Select and English/Vietnamese localization.
 - [ ] General startup, tray and sound integrations.
 
 # 5. Testing Status
@@ -57,10 +64,10 @@
 | Test Category | Status | Notes |
 |---|---|---|
 | Source-Embedded Tests | None | No `#[cfg(test)]` modules or `#[test]` functions remain under `src/`. |
-| Cargo Test Targets | Passed | Navigation 4, page render 1, responsive 1, settings 3, theme 4, timer 4: 17 tests passed. |
+| Cargo Test Targets | Passed | Font 4, localization 3, navigation 4, page render 1, responsive 1, settings 3, theme 5, timer 4: 25 tests passed. |
 | Cargo Check | Passed | Existing unused-code warnings remain. |
 | Rune Check | Passed | Pins agree; Cargo check passed. |
-| Rune Headless | Verified | Dashboard, Timer, History and Settings checked at 1280×800, 1024×768, 800×600 and 600×500 in Light and Dark; no horizontal overflow nodes. Compact Settings scroll reached Motion; switch toggled and persisted in both themes. Resize sequence 1280→600→1280 changed sidebar 216→64→216. Live window not driven this session. |
+| Rune Headless | Verified on Linux | Current default text resolves to Inter across Sidebar, Settings, Timer and Select in Light/Dark and English/Vietnamese. Earlier `system-ui` resolved to DejaVu Sans here; Sidebar title width changed from 107.55 to 94.48 points with unchanged size, weight, line height and tracking. Font selection, reset and fallback checked in scripted tests. Live window and Windows/macOS not driven this session. |
 | Cargo Clippy | Not verified | |
 
 # 6. Known Issues
@@ -70,7 +77,7 @@
 # 7. Git Checkpoint
 
 - **Last user-approved commit:** Not recorded.
-- **Current working tree:** Modified `src/ui/pages/settings.rs`, `src/ui/sidebar.rs`, `src/ui/view.rs`, `AGENTS.md`, `PROGRESS.md`; new `tests/responsive.rs`. No commit or push.
+- **Current working tree:** Typography fix in `src/font.rs`, `src/main.rs`, `src/ui/pages/settings.rs` and `tests/font.rs`, alongside earlier Select/localization changes in `src/localization/`, `locales/`, `src/ui/components/select.rs`, existing UI/settings files, `tests/localization.rs`, `Cargo.toml` and `Cargo.lock`, plus these progress documents. Pre-existing `src/ui/theme.rs`, `tests/theme.rs`, `assets/logo/` remain. No commit or push.
 - **Agent commits:** Prohibited without explicit user approval.
 - **Agent pushes:** Prohibited without explicit user approval.
 
@@ -164,6 +171,35 @@
 - Rendered Settings and Timer at 1280×800, 1024×768, 800×600 and 600×500 in both Light and Dark. Dashboard and History trees were checked at the same sizes and themes. No horizontal overflow nodes were found. At 600×500, scrolling revealed all Timer rows, slider and switch with no overlap. A scripted 1280×800→600×500→1280×800 resize changed sidebar/main widths from 216/1064 to 64/536 and back.
 - Added `tests/responsive.rs` under the root `tests/` directory to verify compact/wide sidebar widths, main width, nav access, Switch role size and visibility after scrolling. `cargo check`, `cargo test` (17 tests) and `cargo fmt --check` passed. Existing unused-code warnings remain.
 - Remaining limitation: Dashboard and History still have empty main content by design, so this session verifies their shell and navigation layout rather than page-specific content. Live window was not driven; tests and visual inspection used Rune headless tooling.
+
+## Session 10 – Light Theme Surface Hierarchy
+
+- Inspected the shared theme functions and their consumers in the shell, Sidebar, Dashboard, Timer and Settings. The supplied reference measured Light main `(250,250,250)` and white Sidebar/cards, leaving only a five-value separation.
+- Changed only `theme::background(false)` to the soft neutral `#F4F4F6` (`244,244,246`). Existing `surface(false)` remains white for Sidebar and Settings cards; `active_surface(false)` and Rune Kit neutral controls remain unchanged. Dashboard, History, Timer and Settings inherit the new main background through their existing theme calls. No layout, behavior or Dark token changed.
+- Added a theme integration test for Light surface hierarchy and exact Dark background/sidebar tokens. `cargo fmt --check`, `cargo check`, `cargo test` (18 tests) and `rune check` passed; existing unused-code warnings remain.
+- Inspected headless Light Settings renders at 1280×800 and 800×600, and Light Timer and Dashboard at 1280×800. A Dark Settings render provided a regression sample. Pixel samples confirmed Light main `(244,244,246)`, Sidebar/cards `(255,255,255)`, neutral controls `(228,228,232)`, and unchanged Dark main `(24,24,26)`, Sidebar/cards `(35,35,35)`, active control `(64,64,68)`. Live window was not driven.
+
+## Session 11 – System Font Selection
+
+- Inspected the current Settings persistence, shell and Rune source at pinned revision `a691157d73b52354b6d4e7e8c9fb604dd6a4f895`. Rune re-exports `installed_families()` through `rune::text`; its implementations query fontconfig on Linux, DirectWrite on Windows, and CoreText on macOS. `Tx::set_font_families` updates windows, overlays and text measurements. Fontique resolves `system-ui` to the platform UI family, and Rune's text system provides installed-font fallback for missing glyphs.
+- Added `src/font.rs` for the system UI stack, installed names, saved-name validation and CSS family-list quoting. Added a Rune Kit `Select` in Appearance, preserving the existing card and theme styling. Choice changes call `Tx::set_font_families` for immediate app-wide preview; startup `poll` applies a restored choice. Mono remains `ui-monospace`. Added `font_family` to the existing settings file and APPDATA/USERPROFILE config-path handling on Windows, with explicit `XDG_CONFIG_HOME` still taking priority; Windows replaces an existing settings file before rename because `std::fs::rename` cannot overwrite it there. No dependency or app font file added.
+- Added four tests under `tests/font.rs` for Rune enumeration, missing-family fallback and CSS stack construction, Vietnamese glyph shaping with the system stack, and headless picker interaction plus restart. Extended the settings disk round-trip test. `cargo check`, `cargo test` (22 tests), `cargo fmt --check`, and `rune check` passed; existing unused-code warnings remain.
+- Headless Linux interaction selected a font, confirmed the Sidebar resolved to it immediately, saved and restored it, verified Timer text used it, then confirmed a removed font displayed System Default. Inspected Light and Dark Settings renders at 1080×660 and an open picker at 600×500; the picker stayed inside the window. No Windows/macOS runtime or live-window test was performed. Actual Unicode coverage remains dependent on fonts installed by the OS; Windows settings replacement is functional but not atomic.
+
+## Session 12 – Settings Select and Localization
+
+- Inspected the current Settings page, theme tokens, state/persistence and all active UI strings. Verified the pinned Rune Kit Select supports popup scrolling, option selection, disabled state, keyboard handling, truncation and transition behavior. Added `src/ui/components/select.rs` as a reusable FocusTime wrapper around that component using existing semantic theme colors. Replaced the font picker and added a language picker. Removed the unused General Settings section without changing Timer or Motion behavior.
+- Added `fluent-bundle` 0.16, locale files `locales/en-US.ftl` and `locales/vi-VN.ftl`, and `src/localization/` with a separate compiled-resource catalog, loader and resolver. Active navigation, Timer, Settings, accessibility labels, and settings-save error text use stable keys. English is the default and missing messages fall back to English. Fluent handles variables and English plural forms; the speed display uses a comma for Vietnamese. Product name remains FocusTime.
+- Added `Locale` to persisted settings with safe invalid-code fallback. A selection updates all rendered UI immediately, saves to the existing settings file, and restores at startup. New locale registration requires a locale file, enum value/code/label/decimal separator and catalog entry; loader/resolver algorithms and UI components need no changes.
+- Added `tests/localization.rs` to check both resource sets, plural/variable output, fresh English, live Vietnamese selection in Light/Dark, persistence across processes and invalid-locale fallback. Extended settings persistence tests. `cargo fmt --check`, `cargo check --offline`, `cargo test --offline` (25 passed), and `rune check` passed; existing unused-code warnings and test-module import warnings remain.
+- Inspected the open Select at 800×600 and compact Vietnamese Settings at 600×500 in Light and Dark. Selected option, readable labels and card layout were visible; the full responsive suite passed. Headless visual runs used Linux; live window and Windows/macOS runtime were not tested. Dashboard and History remain intentionally empty. No new verified issue recorded.
+
+## Session 13 – Typography Regression Fix
+
+- Compared the current font path with the pre-font-selection `src/main.rs` and pinned Rune source. `AppSpec::new` originally uses `("Inter", "ui-monospace")`; the font feature replaced that with `("system-ui, sans-serif", "ui-monospace")` and reapplied it in startup polling. On this Linux machine Rune resolved the new default to DejaVu Sans, altering glyph shapes and measured widths across the UI. Headless tree samples showed unchanged size, weight, line height and tracking, so the regression was a family substitution rather than text scaling or a Select style change.
+- Restored Rune's original font configuration by leaving `AppSpec::new` defaults in place and avoiding a startup font override for System Default. A selected installed family still uses `Tx::set_font_families`, with Inter as its fallback; returning to System Default explicitly restores Rune's original sans/mono slots. Missing saved families resolve to System Default before rendering. No font files or dependencies added.
+- Extended `tests/font.rs` to compare configured defaults with `TextSystem::default`, check the default rendered family, confirm that a selected font preserves text style metrics, and verify live reset and missing-family fallback. `cargo check --offline`, `cargo test --offline` (25 passed) and `cargo fmt --check` passed; existing unused-code and test-module import warnings remain.
+- Inspected headless Sidebar, Settings, font dropdown and Timer screenshots in Light/Dark and English/Vietnamese. Every inspected text style resolved to Inter under System Default; Vietnamese diacritics and Timer numerals rendered clearly. The Sidebar title changed from DejaVu Sans width 107.55 to Inter width 94.48 points at the same 18-point size, 700 weight, 22.5-point line height and zero tracking. Live window and Windows/macOS runtime were not tested.
 
 # 9. Next Steps
 

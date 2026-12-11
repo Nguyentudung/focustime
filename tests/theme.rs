@@ -36,6 +36,23 @@ fn settings_semantic_colors_preserve_hierarchy_in_both_themes() {
 }
 
 #[test]
+fn light_surfaces_separate_content_from_white_panels_without_changing_dark_tokens() {
+    assert!(theme::background(false).luminance() + 0.07 < theme::surface(false).luminance());
+    assert_eq!(theme::surface(false), Color::WHITE);
+    assert_eq!(theme::elevated(false), theme::surface(false));
+    assert!(theme::active_surface(false).luminance() < theme::background(false).luminance());
+
+    assert_eq!(
+        theme::background(true),
+        Color::p3(24.0 / 255.0, 24.0 / 255.0, 26.0 / 255.0)
+    );
+    assert_eq!(
+        theme::surface(true),
+        Color::p3(35.0 / 255.0, 35.0 / 255.0, 35.0 / 255.0)
+    );
+}
+
+#[test]
 fn ordinary_kit_controls_have_no_decorative_border_or_elevation() {
     for dark in [false, true] {
         let k = theme::kit(dark, &settings::Settings::default());

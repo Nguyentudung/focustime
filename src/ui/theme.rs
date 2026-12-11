@@ -51,8 +51,8 @@ pub fn background(dark: bool) -> Color {
         // #18181A
         Color::p3(24.0 / 255.0, 24.0 / 255.0, 26.0 / 255.0)
     } else {
-        // #FAFAFA
-        Color::p3(250.0 / 255.0, 250.0 / 255.0, 250.0 / 255.0)
+        // #F4F4F6 — soft grouped background behind white sidebar and cards.
+        Color::p3(244.0 / 255.0, 244.0 / 255.0, 246.0 / 255.0)
     }
 }
 

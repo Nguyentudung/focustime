@@ -1,3 +1,4 @@
+use crate::localization as l10n;
 use crate::state::State;
 use crate::timer::TimerMode;
 use crate::ui::components::{segmentedcontrol::segmentedcontrol, timercontrols::timercontrols};
@@ -7,7 +8,13 @@ use rune::{Cx, El, Tx, col};
 use rune_kit::SegmentedMetrics;
 
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
-    let modes = ["Pomodoro", "Short break", "Long break"];
+    let locale = s.settings.locale;
+    let modes = [
+        l10n::text(locale, "timer-mode-focus"),
+        l10n::text(locale, "timer-mode-short-break"),
+        l10n::text(locale, "timer-mode-long-break"),
+    ];
+    let mode_labels = [modes[0].as_str(), modes[1].as_str(), modes[2].as_str()];
 
     let dark = match s.settings.appearance {
         crate::settings::Appearance::Auto => cx.system_dark(),
@@ -44,7 +51,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         // khu vực Segmented Control
         .child(col().w_full().h(96.0).center().child(segmentedcontrol(
             dark,
-            &modes,
+            &mode_labels,
             selected,
             width,
             metrics,

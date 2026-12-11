@@ -19,10 +19,51 @@ pub enum Accent {
     Gray,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Hash)]
+pub enum Locale {
+    #[default]
+    English,
+    Vietnamese,
+}
+
+impl Locale {
+    pub const SUPPORTED: [Self; 2] = [Self::English, Self::Vietnamese];
+
+    pub fn from_code(code: &str) -> Self {
+        match code {
+            "vi-VN" => Self::Vietnamese,
+            _ => Self::English,
+        }
+    }
+
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::English => "en-US",
+            Self::Vietnamese => "vi-VN",
+        }
+    }
+
+    pub fn label_key(self) -> &'static str {
+        match self {
+            Self::English => "language-english",
+            Self::Vietnamese => "language-vietnamese",
+        }
+    }
+
+    pub fn decimal_separator(self) -> char {
+        match self {
+            Self::English => '.',
+            Self::Vietnamese => ',',
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
     pub appearance: Appearance,
     pub accent: Accent,
+    pub locale: Locale,
+    pub font_family: Option<String>,
     pub focus_minutes: u32,
     pub short_minutes: u32,
     pub long_minutes: u32,
@@ -36,6 +77,8 @@ impl Default for Settings {
         Self {
             appearance: Appearance::Auto,
             accent: Accent::Blue,
+            locale: Locale::English,
+            font_family: None,
             focus_minutes: 25,
             short_minutes: 5,
             long_minutes: 15,
@@ -48,6 +91,15 @@ impl Default for Settings {
 
 impl Settings {
     pub fn path() -> Option<PathBuf> {
+        #[cfg(target_os = "windows")]
+        let base = env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .or_else(|| env::var_os("APPDATA").map(PathBuf::from))
+            .or_else(|| {
+                env::var_os("USERPROFILE")
+                    .map(|home| PathBuf::from(home).join("AppData").join("Roaming"))
+            })?;
+        #[cfg(not(target_os = "windows"))]
         let base = env::var_os("XDG_CONFIG_HOME")
             .map(PathBuf::from)
             .or_else(|| env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))?;
@@ -87,6 +139,11 @@ impl Settings {
                         _ => Accent::Blue,
                     }
                 }
+                "font_family" => {
+                    let family = value.trim();
+                    s.font_family = (!family.is_empty()).then(|| family.to_owned());
+                }
+                "locale" => s.locale = Locale::from_code(value.trim()),
                 "focus_minutes" => s.focus_minutes = bounded(value, 1, 180, s.focus_minutes),
                 "short_minutes" => s.short_minutes = bounded(value, 1, 60, s.short_minutes),
                 "long_minutes" => s.long_minutes = bounded(value, 1, 120, s.long_minutes),
@@ -116,7 +173,7 @@ impl Settings {
         fs::write(
             &tmp,
             format!(
-                "appearance={}\naccent={}\nfocus_minutes={}\nshort_minutes={}\nlong_minutes={}\nlong_interval={}\nanimation_speed={:.2}\nreduce_motion={}\n",
+                "appearance={}\naccent={}\nlocale={}\nfont_family={}\nfocus_minutes={}\nshort_minutes={}\nlong_minutes={}\nlong_interval={}\nanimation_speed={:.2}\nreduce_motion={}\n",
                 match self.appearance {
                     Appearance::Auto => "auto",
                     Appearance::Light => "light",
@@ -130,6 +187,8 @@ impl Settings {
                     Accent::Green => "green",
                     Accent::Gray => "gray",
                 },
+                self.locale.code(),
+                self.font_family.as_deref().unwrap_or(""),
                 self.focus_minutes,
                 self.short_minutes,
                 self.long_minutes,
@@ -138,6 +197,11 @@ impl Settings {
                 self.reduce_motion
             ),
         )?;
+        // Windows rename does not replace an existing destination.
+        #[cfg(target_os = "windows")]
+        if path.exists() {
+            fs::remove_file(path)?;
+        }
         fs::rename(tmp, path)
     }
 }

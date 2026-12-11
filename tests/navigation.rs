@@ -1,4 +1,6 @@
 mod common;
+use common::font;
+use common::localization;
 use common::settings;
 use common::timer;
 
