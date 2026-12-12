@@ -32,6 +32,9 @@ fn render(
     let mut command = Command::new(env!("CARGO_BIN_EXE_focustime"));
     command
         .env("XDG_CONFIG_HOME", config)
+        .env("XDG_DATA_HOME", config)
+        .env("FOCUSTIME_DATA_HOME", config)
+        .env("LOCALAPPDATA", config)
         .env("APPDATA", config);
     if let Some(script) = script {
         command.args(["--script", script.to_str().unwrap(), "--at", "1.2"]);

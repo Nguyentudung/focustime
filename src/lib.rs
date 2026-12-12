@@ -7,10 +7,14 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs, rustdoc::broken_intra_doc_links)]
 
+/// SQLite persistence and read models.
+pub mod database;
 /// Installed font discovery and family selection.
 pub mod font;
 /// Fluent translation catalog and lookup.
 pub mod localization;
+/// Active-time accounting and session event production.
+pub mod session;
 /// Persisted application preferences.
 pub mod settings;
 /// Shared application and navigation state.

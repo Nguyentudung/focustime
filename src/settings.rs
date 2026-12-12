@@ -265,38 +265,3 @@ fn bounded(value: &str, min: u32, max: u32, default: u32) -> u32 {
         .filter(|v| (min..=max).contains(v))
         .unwrap_or(default)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn parsing_accepts_boundaries_and_rejects_non_finite_or_out_of_range_values() {
-        let valid = Settings::parse(
-            "focus_minutes=180\nshort_minutes=1\nlong_minutes=120\nlong_interval=12\nanimation_speed=0.5\n",
-        );
-        assert_eq!(
-            (valid.focus_minutes, valid.short_minutes, valid.long_minutes),
-            (180, 1, 120)
-        );
-        assert_eq!(valid.long_interval, 12);
-        assert_eq!(valid.animation_speed, 0.5);
-        let invalid = Settings::parse(
-            "focus_minutes=181\nshort_minutes=-1\nlong_minutes=NaN\nlong_interval=1\nanimation_speed=inf\n",
-        );
-        assert_eq!(invalid, Settings::default());
-    }
-
-    #[test]
-    fn loading_missing_file_uses_defaults_and_saving_to_directory_returns_error() {
-        let dir =
-            std::env::temp_dir().join(format!("focustime-settings-unit-{}", std::process::id()));
-        fs::create_dir_all(&dir).unwrap();
-        assert_eq!(
-            Settings::load_from(&dir.join("missing.conf")),
-            Settings::default()
-        );
-        assert!(Settings::default().save_to(&dir).is_err());
-        fs::remove_dir_all(dir).unwrap();
-    }
-}

@@ -6,8 +6,8 @@ fn shared_page_surfaces_and_settings_groups_render_in_both_themes() {
     fs::create_dir_all(&dir).unwrap();
     for (theme, background) in [("light", "#f4f4f6ff"), ("dark", "#18181aff")] {
         for (page, page_key) in [
-            ("Dashboard", "empty-page"),
-            ("History", "empty-page"),
+            ("Dashboard", "overview-page"),
+            ("History", "history-page"),
             ("Timer", "timer-page"),
             ("Settings", "settings-page"),
         ] {
@@ -20,6 +20,9 @@ fn shared_page_surfaces_and_settings_groups_render_in_both_themes() {
             .unwrap();
             let output = Command::new(env!("CARGO_BIN_EXE_focustime"))
                 .env("XDG_CONFIG_HOME", &dir)
+                .env("XDG_DATA_HOME", &dir)
+                .env("FOCUSTIME_DATA_HOME", &dir)
+                .env("LOCALAPPDATA", &dir)
                 .args([
                     "--theme",
                     theme,

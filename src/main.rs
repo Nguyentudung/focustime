@@ -21,15 +21,22 @@ fn main() {
             // Derive elapsed time from Rune's logical clock, not redraw count.
             s.clock = now;
             let completed = s.tick_timer(now);
+            if !completed {
+                s.checkpoint_timer(now);
+            }
+            let database_changed = s.poll_database();
             if let Some(due) = s.timer.next_wake(now) {
                 tx.wake_at(due);
             }
-            completed || s.timer.displayed_seconds(now) != before
+            if s.database_pending() {
+                tx.wake_at(now + 0.1);
+            }
+            completed || database_changed || s.timer.displayed_seconds(now) != before
         }),
         ..AppSpec::new(
             "FocusTime",
             (1080.0, 660.0),
-            state::State::default,
+            state::State::new_app,
             ui::view::view,
         )
     });

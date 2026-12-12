@@ -100,7 +100,7 @@ fn item(
         .label(label.clone())
         .help(label)
         .focusable(true)
-        .on_press(move |state: &mut State| state.navigation.select(page))
+        .on_press(move |state: &mut State| state.select_page(page))
 }
 
 /// Renders navigation and uses the compact icon-only layout when requested.

@@ -12,7 +12,7 @@
 - **Language:** Rust
 - **UI Framework:** Rune
 - **Development Tooling:** Rune CLI, Cargo
-- **Current Phase:** Initial UI Development
+- **Current Phase:** Test infrastructure and UI verification
 - **Overall Status:** In Progress
 
 # 2. Completed Features
@@ -25,7 +25,7 @@
 | Sidebar Navigation | Implemented | Verified | Expanded/collapsed layout, page transitions, and timer mode retention inspected in Rune window on Xvfb |
 | Neutral Dark Theme and Navigation Styling | Implemented | Verified | Dark surface hierarchy and outlined/solid navigation states inspected in Rune window on Xvfb |
 | Sidebar Toggle Size and Alignment | Implemented | Verified | Expanded/collapsed toggle inspected in Rune window; collapsed glyph and nav glyph centers measured at 31.5 px |
-| Functional Countdown and Page Separation | Implemented | Verified in tests; partly verified at runtime | Timer owns controls; Dashboard and History have empty main content |
+| Functional Countdown and Page Separation | Implemented | Verified in tests and runtime | Timer owns controls; Overview and History have separate database-backed content |
 | Settings Appearance and Timer | Implemented | Verified | Light/Dark, six accent choices, persisted durations and long-break interval; headless render and scripted interactions |
 | Settings Motion | Implemented | Verified in headless interaction | Slider adjusts Rune Kit control motion; Reduce motion shortens control transitions |
 | Settings Theme Refinement | Implemented | Verified | Central semantic surfaces and neutral controls; current borderless treatment supersedes the earlier outlined treatment |
@@ -40,25 +40,32 @@
 | English/Vietnamese Localization | Implemented | Verified headlessly on Linux | Fluent resources, live language switching, persistence, invalid-locale fallback, translated active UI strings. |
 | Original Typography Restoration | Implemented | Verified headlessly on Linux | System Default uses Rune's original Inter/ui-monospace slots; selected OS fonts change the family without changing text style metrics. |
 | Reusable UI Layout Components | Implemented | Verified in tests and headless renders | Shared page canvas and Settings group/row composition; all four pages inspected in Light/Dark and English/Vietnamese. |
-| Documentation and Source-Local Unit Tests | Implemented | Verified on Linux | Library target, Rustdoc and contributor guides, focused logic unit tests; original integration coverage retained. |
+| Documentation and Logic Tests | Implemented | Verified on Linux | Library target, Rustdoc and contributor guides, focused logic tests in `tests/`; original integration coverage retained. |
+| SQLite Session Storage | Implemented | Verified on Linux | Transactional migration, background worker, active-time checkpoints, crash recovery, and idempotent finalization; isolated database and app-level tests. |
+| History Page | Implemented | Verified on Linux | Local-calendar filters, completed/interrupt/break entries, full-range summary, and 100-row pagination; Light/Dark and compact renders inspected. |
+| Overview Page | Implemented | Verified on Linux | Seven-day SQLite focus summaries, zero-filled daily bars, and mode distribution; headless and live Xvfb window inspected. |
+| Yearly Focus Activity Calendar | Implemented | Verified headlessly on Linux | Monday-first current-year grid, five accent intensity levels, localized hover details, and compact horizontal scrolling; real SQLite contributions inspected in Light/Dark and Vietnamese. |
+| Test Data Generator | Implemented | Verified on Linux | Standard-library Python CLI, five presets, varied planned/actual durations, and safe refresh of the ignored development database. Custom paths retain confirmed reset and production-path refusal. |
+| Development Database Workflow | Implemented | Verified on Linux | Debug `rune dev` opens `.focustime-dev/sessions.sqlite3` by default; release path remains the platform user directory. Live process file descriptors and generated-data page trees were checked. |
+| UI Test Expansion | Implemented | Verified on Linux | Rune headless tests for timer controls, generated-data Overview/History, date filter, pagination, empty states, and Settings persistence. |
 | General Integrations | Pending | Not verified | Startup, tray and sounds require platform/audio integration; unused General Settings section removed. |
 
 > Implementation status and verification status must be tracked separately. Never mark a feature as fully verified without actual test results.
 
 # 3. Current Task
 
-- **Feature:** Select trigger vertical alignment
+- **Feature:** Current-year focus activity contribution graph
 - **Status:** Completed
-- **Description:** Applied a small shared layout margin to improve the optical balance of both Select fields within their existing Settings rows. Verified geometry and renders in Light/Dark at normal and compact sizes. Live-window and Windows/macOS runtime verification remain open.
+- **Description:** Added a real SQLite yearly Pomodoro aggregate and a reusable Monday-first contribution calendar in Overview. Verified leap/year boundaries, completed counts, localization, hover help, accent intensity, and compact horizontal scrolling.
 
 # 4. Pending Features
 
 - [x] Application navigation system.
 - [x] Collapsible sidebar.
-- [x] Dashboard integration with application shell (empty main content).
+- [x] Overview integration with application shell and SQLite analytics.
 - [x] Functional Pomodoro timer on Timer page.
-- [ ] Statistics page.
-- [ ] History page.
+- [x] Seven-day Overview statistics.
+- [x] Filtered, paginated History page.
 - [x] Settings page appearance, timer, and motion controls.
 - [x] System font selection in Settings.
 - [x] Reusable Select and English/Vietnamese localization.
@@ -68,11 +75,13 @@
 
 | Test Category | Status | Notes |
 |---|---|---|
-| Source-Local Unit Tests | Passed | 10 focused unit tests cover timer deadlines, settings bounds and I/O errors, locale loading/fallback, font escaping, and time formatting. |
-| Cargo Test Targets | Passed | 10 source-local unit tests, 26 retained integration tests, and 2 Select integration tests: 38 total. |
+| Focused Logic Tests | Passed | The 10 earlier source-local tests were retained under `tests/logic.rs`; no tests remain in `src/`. |
+| Cargo Test Targets | Passed | 63 tests, including 3 calendar presentation tests and 1 yearly database aggregate test; prior checks remain. |
+| Python Generator Tests | Passed | 5 standard-library tests cover presets, reproducibility, explicit reset, unsafe paths, and automatic development-file refresh without touching user data. |
 | Cargo Check | Passed | Offline check completed without warnings. |
 | Rune Check | Passed | Pins agree; Cargo check passed. |
-| Rune Headless | Verified on Linux | Font and Language triggers render with identical 220×28 dimensions and centers two points above their labels at 1080×660 and 600×500 in Light/Dark; all four Settings captures inspected. Existing popup width, resize, keyboard and dismissal tests pass. Live window and Windows/macOS not driven this session. |
+| Rune Headless and Live | Verified on Linux | Generated weekly data rendered the contribution graph in Light/Dark and Vietnamese. Hover help showed date, duration, and completed count; compact horizontal scroll moved 324 points. Earlier live `rune dev` and page inspections retained. Windows/macOS runtime not driven. |
+| Release Cargo Check | Passed | `cargo check --release --offline` compiled the platform user-path branch. |
 | Cargo Clippy | Passed | `--all-targets --all-features -- -D warnings`; no lint suppressions added. |
 | Rustdoc | Passed | `cargo doc --no-deps` with missing-doc and broken-intra-doc-link warnings denied. |
 
@@ -83,7 +92,7 @@
 # 7. Git Checkpoint
 
 - **Last user-approved commit:** Not recorded.
-- **Current working tree:** Select wrapper refinement, width and vertical alignment corrections, two integration tests, UI documentation, dropdown screenshots, and these progress documents. No commit or push.
+- **Current working tree:** Earlier Select, SQLite, and content-first page work plus Python generator, UI tests, the development database workflow, the yearly contribution graph, documentation, and these progress documents. No commit or push.
 - **Agent commits:** Prohibited without explicit user approval.
 - **Agent pushes:** Prohibited without explicit user approval.
 
@@ -245,12 +254,49 @@
 - Extended `tests/select_appearance.rs` to assert both triggers retain 28-point height and sit exactly two points above their labels across Light/Dark, 1080×660, 600×500, and open-popup resize cases. Inspected Settings in all four Light/Dark and normal/compact combinations.
 - `cargo fmt --check`, `cargo check --offline`, `cargo test --offline` (38 passed), and `rune check` passed. Live window and Windows/macOS runtime were not driven.
 
+## Session 19 – SQLite Sessions, History, and Overview
+
+- Inspected the existing timer, state, navigation, UI components, settings persistence, Fluent catalog, Rune/Rune Kit APIs, and Cargo dependencies before changing architecture. Added `rusqlite` with bundled SQLite and `chrono`; no network service or charting dependency.
+- Added numbered transactional migration SQL and parameterized query files. `src/database/` isolates connection, local-calendar bounds, History/Overview read models, and a background worker. Ordinary data goes to the OS application data directory. UI reads are asynchronous and History loads 100 records at a time.
+- Added `src/session.rs` for active-time accounting independent of the countdown and database. Start, pause, resume, completion, reset, mode change, and shutdown enqueue idempotent writes. Empty initial rows are discarded or pruned after abrupt termination. Focus aggregates exclude breaks and count only naturally completed Pomodoros as completed sessions.
+- Replaced the empty Dashboard and History placeholders with themed, responsive Overview and History pages using shared data cards. Overview shows seven local calendar days and mode distribution; History groups real sessions by local start date and supports Today, This Week, This Month, and All Time. Added English/Vietnamese Fluent messages.
+- Moved the 10 previous source-local checks into `tests/logic.rs` to meet the current all-tests-in-`tests/` convention. Added 14 database and app-level tests for migration, initialization failure, empty/invalid data, idempotence, pause accounting, natural completion, calendar filters, pagination, and focus/break aggregates. Existing tests were retained.
+- Headless screenshots of both pages were inspected in Light/Dark and English/Vietnamese, including compact History and an open date filter. A live `rune dev` Xvfb window displayed the populated Overview. Headless timer scripts wrote an interrupted nine-second active session across a pause and one completed 60-second session into isolated databases. Cargo, Clippy, Rustdoc, and Rune validation results are recorded above.
+- Remaining limitation: Windows/macOS runtime was not available for direct verification. Sessions crossing midnight are attributed to their start date; this is documented in `docs/database.md`.
+
+## Session 20 – Content-First Page Layout
+
+- Inspected Overview, Timer, History, Settings, and the shared `data_layout::page_intro` helper. Overview and History repeated their sidebar names and added generic descriptions; Settings repeated its sidebar name above useful sections. Timer already began with its mode selector.
+- Removed those page introductions and the now-unused helper and Fluent keys. History retains its functional date-range Select at the top; Settings retains Appearance, Timer, and Motion group headings. Kept 25-point top padding so the first content aligns consistently.
+- Inspected all four pages at 1080×660 in Light and Dark. Rendered Overview, History, and Settings at 600×500 in both themes; the compact trees reported no horizontal overflow or layout warnings. The full 52-test suite passed, including existing timer, database, Settings, and Select checks. No persistence or timer logic changed.
+
+## Session 21 – Test Data Generator and UI Testing
+
+- Inspected schema v1, SQL query layout, UI components/pages, existing test targets, and the pinned Rune binary's script/tree/snapshot capabilities. Added a standard-library `scripts/generate_test_data.py` with empty, small, weekly, large, and edge presets; custom counts, seeds, anchor dates, varied planned/actual durations, and test database paths. Existing files require `--reset --confirm-reset`; schema and integrity are checked before deletion or insertion, and normal application data paths are refused.
+- Added four Python generator tests for all presets, deterministic rows, reset confirmation, and production/unverified database rejection. Manually generated and checked all presets plus a 500-row override against SQLite schema v1.
+- Added six Rust UI integration tests in `tests/ui.rs` using isolated config/data directories and Rune's real headless interaction tree. They cover timer mode selection and control callbacks, countdown pause/reset, empty pages, generated Overview/History data, zero days, Vietnamese date filtering, 1,500-row History pagination, and Settings appearance/duration/motion persistence. Existing Select, theme, responsive, localization, database, and app tests remain.
+- Ran `rune dev` on Xvfb with a generated weekly database and inspected populated Overview and History windows. Updated README and testing/database guides with generator usage, test commands, and visual-test limits. Full verification results are listed above.
+
+## Session 22 – Generated Data in `rune dev`
+
+- Traced startup through `State::new_app`, the database worker, `connection::user_path`, and the Rune CLI. The generator's old temporary output was disconnected from `rune dev`; development launches otherwise selected the real user database.
+- Debug builds now select ignored project-local `.focustime-dev/sessions.sqlite3` by default. Release builds retain the platform application data path. The explicit `FOCUSTIME_DATA_HOME` override still takes precedence for isolated tests and portable runs. The generator refreshes this verified development file by default, rejects a symlinked default path, and still requires `--reset --confirm-reset` for existing custom paths.
+- Added a Python test that switches the default file through weekly, empty, small, and large datasets while asserting a separate user database is untouched. Added a Rust integration check for the debug path. Updated README and database/testing guides with the exact generate-then-launch commands and release behavior.
+- Ran five Python tests and 59 Rust tests, `cargo fmt --check`, `cargo check --offline`, `cargo check --release --offline`, strict Clippy, and `rune check`. Generated weekly data with the exact CLI command, confirmed populated Overview/History headless trees from the default file, and observed a live `rune dev` process on Xvfb holding that same SQLite file open. The app was stopped afterward. Windows/macOS runtime was not driven.
+
+## Session 23 – Yearly Focus Activity Calendar
+
+- Inspected Overview's seven-day read model, worker, local date boundaries, theme tokens, Rune's `help` tooltip and horizontal scroll APIs. Added `queries/overview/get_yearly_contributions.sql` and extended the worker-fetched Overview snapshot with local-date Pomodoro seconds and completed-session counts for the current year. Empty days remain presentation-only cells; interrupted active time counts toward duration but not completed count, and breaks are excluded.
+- Added reusable `components/contribution_graph.rs`: Monday-first weeks, local month labels, five centralized duration thresholds, accent-derived Light/Dark cells, per-day localized hover help, legend, and horizontal scrolling. Overview composes the card without SQL or calendar positioning logic. Added English/Vietnamese messages and updated UI/database/testing guides and README.
+- Added three calendar tests for empty/active dates, all intensities, leap and year boundaries, and month/weekday positions. Added a SQLite test for local-day aggregation, completed/interrupted distinction, break exclusion, and year bounds. Extended UI and localization coverage. Full 63-test Cargo suite, five Python tests, formatting, offline check, strict Clippy, strict Rustdoc, and `rune check` passed.
+- Rendered generated weekly data in Light, Dark, and Vietnamese at 1120×900. Hovered December 12 to inspect the visible three-line tooltip. In a 600×500 Dark render, scrolled vertically to the card and horizontally by 324 points to later months; no layout warnings appeared. Live `rune dev` was not rerun for this feature; the actual Rune headless renderer was used for visual inspection.
+
 # 9. Next Steps
 
 1. Read `AGENTS.md` and verify the current project state.
 2. Inspect existing Rune and Rune Kit APIs.
-3. Wait for user review and authorization of the next feature.
-4. Implement only the authorized feature.
+3. Review the requested feature and existing implementation before editing.
+4. Implement the authorized feature.
 5. Run appropriate tests and Rune CLI validation.
 6. Update this document and report the completed feature.
 
@@ -273,8 +319,7 @@ Every agent must follow these rules:
 
 # 11. Testing Convention
 
-- Put deterministic unit tests beside the logic they verify in `#[cfg(test)]` modules under `src/`.
-- Keep integration, persistence, and headless UI tests in the root `tests/` directory, importing the `focustime` library normally.
+- Put all deterministic logic, integration, persistence, and headless UI tests in the root `tests/` directory, importing the `focustime` library normally.
 - Add meaningful tests for new behavior without duplicating existing integration coverage.
 - All tests must be discovered and executable through `cargo test`.
 
@@ -282,6 +327,8 @@ Every agent must follow these rules:
 
 - Put shared FocusTime layout patterns in `src/ui/components/`; use semantic colors from `ui::theme` and pass localized display strings from the page.
 - Use `page_surface` for full-size page backgrounds and `settings_group`/`setting_row` for Settings-style groups. Keep page-specific controls, callbacks and business state in their owning page or focused component.
+- Use `data_layout` for Overview/History cards. Keep SQLite connections and SQL out of UI modules; add SQL in `queries/` and migrations in `migrations/`, then execute them through the database worker.
+- Start pages with meaningful content. Keep functional filters and section headings; avoid page titles or generic descriptions that repeat the active sidebar destination.
 - Prefer existing Rune Kit controls for interaction behavior. Keep patterns local when they serve only one area, as with the Sidebar navigation item and Timer clock layout.
 
 # 13. Documentation Convention

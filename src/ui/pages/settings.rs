@@ -357,35 +357,27 @@ pub fn view(s: &State, dark: bool) -> El {
         ],
         dark,
     );
-    let body = page_surface("settings-page", dark)
-        .min_h(0.0)
-        .child(
-            row().w_full().h(62.0).center().child(
-                text(l10n::text(locale, "settings-title"))
-                    .font(TextStyle::new(22.0, 700.0))
-                    .color(theme::text(dark)),
-            ),
-        )
-        .child(
-            col()
-                .key("settings-scroll")
-                .w_full()
-                .grow(1.0)
-                .min_h(0.0)
-                .scroll(ScrollSpec::default())
-                .child(
-                    row().w_full().center().child(
-                        col()
-                            .w_full()
-                            .max_w(760.0)
-                            .px(26.0)
-                            .pb(32.0)
-                            .gap(25.0)
-                            .child(appearance)
-                            .child(timer)
-                            .child(motion),
-                    ),
+    let body = page_surface("settings-page", dark).min_h(0.0).child(
+        col()
+            .key("settings-scroll")
+            .w_full()
+            .grow(1.0)
+            .min_h(0.0)
+            .scroll(ScrollSpec::default())
+            .child(
+                row().w_full().center().child(
+                    col()
+                        .w_full()
+                        .max_w(760.0)
+                        .px(26.0)
+                        .pt(25.0)
+                        .pb(32.0)
+                        .gap(25.0)
+                        .child(appearance)
+                        .child(timer)
+                        .child(motion),
                 ),
-        );
+            ),
+    );
     root(body, layer)
 }

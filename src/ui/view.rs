@@ -5,7 +5,7 @@ use crate::ui::theme;
 use rune::{Cx, El, col, row};
 
 use super::{
-    pages::{dashboard, settings, timer},
+    pages::{dashboard, history, settings, timer},
     sidebar,
 };
 
@@ -22,7 +22,8 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         _ => cx.system_dark(),
     };
     let content = match s.navigation.page {
-        Page::Dashboard | Page::History => dashboard::view(dark),
+        Page::Dashboard => dashboard::view(s, dark, compact_sidebar),
+        Page::History => history::view(s, dark, compact_sidebar),
         Page::Settings => settings::view(s, dark),
         Page::Timer => timer::view(s, cx),
     };

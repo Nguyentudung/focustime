@@ -49,6 +49,9 @@ fn text_rect(tree: &str, value: &str) -> [f32; 4] {
 fn render(dir: &Path, theme: &str, size: &str, script: &Path, tree: &Path) -> String {
     let output = Command::new(env!("CARGO_BIN_EXE_focustime"))
         .env("XDG_CONFIG_HOME", dir)
+        .env("XDG_DATA_HOME", dir)
+        .env("FOCUSTIME_DATA_HOME", dir)
+        .env("LOCALAPPDATA", dir)
         .env("APPDATA", dir)
         .args([
             "--theme",

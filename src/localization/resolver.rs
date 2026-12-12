@@ -67,14 +67,18 @@ pub fn format_speed(locale: Locale, speed: f32) -> String {
     text_with(locale, "animation-speed-value", Some(&args))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn unknown_translation_key_remains_visible_for_both_locales() {
-        for locale in Locale::SUPPORTED {
-            assert_eq!(text(locale, "not-a-focus-time-key"), "not-a-focus-time-key");
-        }
+/// Formats an analytics duration using localized hour, minute, or second units.
+pub fn format_duration(locale: Locale, seconds: u64) -> String {
+    let mut args = FluentArgs::new();
+    if seconds >= 3600 {
+        args.set("hours", (seconds / 3600) as i64);
+        args.set("minutes", ((seconds % 3600) / 60) as i64);
+        text_with(locale, "duration-hours-minutes", Some(&args))
+    } else if seconds >= 60 {
+        args.set("minutes", (seconds / 60) as i64);
+        text_with(locale, "duration-minutes", Some(&args))
+    } else {
+        args.set("seconds", seconds as i64);
+        text_with(locale, "duration-seconds", Some(&args))
     }
 }

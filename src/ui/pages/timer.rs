@@ -64,7 +64,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                     2 => TimerMode::LongBreak,
                     _ => s.timer.mode,
                 };
-                s.timer.select_mode(mode);
+                s.select_timer_mode(mode, s.clock);
             },
         )))
         .child(

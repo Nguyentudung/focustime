@@ -25,7 +25,6 @@ fn both_locale_files_cover_every_active_ui_message() {
         "action-reset",
         "action-decrease",
         "action-increase",
-        "settings-title",
         "settings-appearance",
         "settings-theme",
         "settings-theme-auto",
@@ -58,6 +57,63 @@ fn both_locale_files_cover_every_active_ui_message() {
         "settings-reduce-motion",
         "animation-speed-value",
         "error-save-settings",
+        "overview-total-focus",
+        "overview-completed",
+        "overview-average",
+        "overview-daily",
+        "overview-distribution",
+        "overview-no-activity",
+        "contribution-title",
+        "contribution-less",
+        "contribution-more",
+        "contribution-date",
+        "contribution-completed-count",
+        "month-jan",
+        "month-feb",
+        "month-mar",
+        "month-apr",
+        "month-may",
+        "month-jun",
+        "month-jul",
+        "month-aug",
+        "month-sep",
+        "month-oct",
+        "month-nov",
+        "month-dec",
+        "month-january",
+        "month-february",
+        "month-march",
+        "month-april",
+        "month-may-full",
+        "month-june",
+        "month-july",
+        "month-august",
+        "month-september",
+        "month-october",
+        "month-november",
+        "month-december",
+        "history-range-label",
+        "history-today",
+        "history-week",
+        "history-month",
+        "history-all",
+        "history-total-tracked",
+        "history-completed",
+        "history-empty",
+        "history-load-more",
+        "history-active",
+        "history-planned",
+        "history-completed-status",
+        "history-interrupted-status",
+        "data-unavailable",
+        "data-loading",
+        "weekday-mon",
+        "weekday-tue",
+        "weekday-wed",
+        "weekday-thu",
+        "weekday-fri",
+        "weekday-sat",
+        "weekday-sun",
     ];
     for locale in Locale::SUPPORTED {
         let mut args = FluentArgs::new();
@@ -67,6 +123,9 @@ fn both_locale_files_cover_every_active_ui_message() {
         args.set("action", "Increase");
         args.set("setting", "focus duration");
         args.set("error", "disk full");
+        args.set("month", "December");
+        args.set("day", 12);
+        args.set("year", 2026);
         for key in keys {
             let result = localization::text_with(locale, key, Some(&args));
             assert_ne!(result, key, "missing {key} in {}", locale.code());
@@ -119,6 +178,9 @@ fn render(config: &Path, script: Option<&Path>, theme: &str, tree: &Path) -> Str
     let mut command = Command::new(env!("CARGO_BIN_EXE_focustime"));
     command
         .env("XDG_CONFIG_HOME", config)
+        .env("XDG_DATA_HOME", config)
+        .env("FOCUSTIME_DATA_HOME", config)
+        .env("LOCALAPPDATA", config)
         .env("APPDATA", config);
     command.args(["--theme", theme, "--size", "1080x660"]);
     if let Some(script) = script {
@@ -143,7 +205,7 @@ fn language_select_updates_ui_and_persists_in_light_and_dark() {
             std::env::temp_dir().join(format!("focustime-locale-{theme}-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let fresh = render(&dir, None, theme, &dir.join("fresh.json"));
-        assert!(fresh.contains("\"text\": \"Dashboard\""));
+        assert!(fresh.contains("\"text\": \"Overview\""));
         assert!(!fresh.contains("\"text\": \"Tổng quan\""));
 
         let choose = dir.join("choose.json");
@@ -186,7 +248,7 @@ fn language_select_updates_ui_and_persists_in_light_and_dark() {
 
         fs::write(dir.join("focustime/settings.conf"), "locale=invalid\n").unwrap();
         let fallback = render(&dir, None, theme, &dir.join("fallback.json"));
-        assert!(fallback.contains("\"text\": \"Dashboard\""));
+        assert!(fallback.contains("\"text\": \"Overview\""));
         fs::remove_dir_all(dir).unwrap();
     }
 }

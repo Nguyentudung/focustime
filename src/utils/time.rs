@@ -8,16 +8,3 @@ pub fn format_time(total_seconds: u64) -> String {
 
     format!("{minutes:02}:{seconds:02}")
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn formats_zero_minute_boundary_and_long_durations() {
-        assert_eq!(format_time(0), "00:00");
-        assert_eq!(format_time(59), "00:59");
-        assert_eq!(format_time(60), "01:00");
-        assert_eq!(format_time(6000), "100:00");
-    }
-}

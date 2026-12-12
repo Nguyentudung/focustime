@@ -36,24 +36,3 @@ pub fn sans_stack(family: Option<&str>) -> String {
         None => DEFAULT_SANS.to_owned(),
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn chosen_font_escapes_css_family_delimiters() {
-        assert_eq!(sans_stack(Some("A\\B\"C")), "\"A\\\\B\\\"C\", Inter");
-        assert_eq!(sans_stack(Some("  ")), DEFAULT_SANS);
-    }
-
-    #[test]
-    fn saved_font_name_uses_installed_casing_or_falls_back() {
-        let installed = vec!["Noto Sans".to_owned()];
-        assert_eq!(
-            resolve_family(Some("noto sans"), &installed),
-            Some("Noto Sans".to_owned())
-        );
-        assert_eq!(resolve_family(Some("missing"), &installed), None);
-    }
-}

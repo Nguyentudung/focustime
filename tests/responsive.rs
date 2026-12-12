@@ -30,6 +30,9 @@ fn compact_and_wide_settings_keep_navigation_and_standard_switch() {
         let tree_path = dir.join(format!("{size}.json"));
         let output = Command::new(env!("CARGO_BIN_EXE_focustime"))
             .env("XDG_CONFIG_HOME", &dir)
+            .env("XDG_DATA_HOME", &dir)
+            .env("FOCUSTIME_DATA_HOME", &dir)
+            .env("LOCALAPPDATA", &dir)
             .args([
                 "--script",
                 script.to_str().unwrap(),

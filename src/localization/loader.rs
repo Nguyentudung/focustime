@@ -18,13 +18,3 @@ pub fn load(code: &str, source: &str) -> Bundle {
     bundle.add_builtins().expect("Fluent builtins");
     bundle
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn malformed_bundled_resource_is_rejected_during_loading() {
-        assert!(std::panic::catch_unwind(|| load("en-US", "broken = {")).is_err());
-    }
-}

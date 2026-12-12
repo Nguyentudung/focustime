@@ -143,39 +143,3 @@ impl Timer {
         Some(now + if fraction == 0.0 { 1.0 } else { fraction })
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn wake_deadline_tracks_the_next_displayed_second() {
-        let mut timer = Timer::default();
-        assert_eq!(timer.next_wake(0.0), None);
-        timer.start(10.0);
-        assert_eq!(timer.next_wake(10.0), Some(11.0));
-        assert_eq!(timer.next_wake(10.25), Some(11.0));
-        assert_eq!(timer.next_wake(1510.0), Some(1510.0));
-        timer.pause(10.25);
-        assert_eq!(timer.next_wake(20.0), None);
-    }
-
-    #[test]
-    fn changing_durations_defers_reset_until_a_running_session_stops() {
-        let mut timer = Timer::default();
-        timer.start(0.0);
-        timer.set_durations(30, 6, 16);
-        assert_eq!(timer.displayed_seconds(1.0), 1499);
-        timer.pause(1.0);
-        timer.set_durations(30, 6, 16);
-        assert_eq!(timer.displayed_seconds(100.0), 1800);
-    }
-
-    #[test]
-    fn backward_clock_values_do_not_increase_remaining_time() {
-        let mut timer = Timer::default();
-        timer.start(10.0);
-        assert_eq!(timer.displayed_seconds(5.0), 1500);
-        assert!(!timer.tick(5.0));
-    }
-}

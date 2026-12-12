@@ -26,15 +26,16 @@ pub fn timercontrols(dark: bool, running: bool, settings: &crate::settings::Sett
         |s: &mut State, tx| {
             s.clock = tx.clock();
             if s.timer.is_running() {
-                s.timer.pause(s.clock);
+                s.pause_timer(s.clock);
             } else {
-                s.timer.start(s.clock);
+                s.start_timer(s.clock);
             }
             if let Some(due) = s.timer.next_wake(s.clock) {
                 tx.wake_at(due);
             }
         },
-    );
+    )
+    .key("timer-start-pause");
 
     let reset = button(
         dark,
@@ -43,10 +44,12 @@ pub fn timercontrols(dark: bool, running: bool, settings: &crate::settings::Sett
         128.0,
         None,
         settings,
-        |s: &mut State, _tx| {
-            s.timer.reset();
+        |s: &mut State, tx| {
+            s.clock = tx.clock();
+            s.reset_timer(s.clock);
         },
-    );
+    )
+    .key("timer-reset");
 
     row().center().gap(12.0).child(start).child(reset)
 }

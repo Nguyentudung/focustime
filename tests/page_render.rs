@@ -1,7 +1,7 @@
 use std::{fs, process::Command};
 
 #[test]
-fn dashboard_is_empty_and_timer_owns_controls() {
+fn overview_and_timer_keep_their_content_separate() {
     let dir = std::env::temp_dir().join(format!("focustime-pages-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let dashboard = dir.join("dashboard.json");
@@ -12,6 +12,9 @@ fn dashboard_is_empty_and_timer_owns_controls() {
 
     let output = Command::new(app)
         .env("XDG_CONFIG_HOME", &dir)
+        .env("XDG_DATA_HOME", &dir)
+        .env("FOCUSTIME_DATA_HOME", &dir)
+        .env("LOCALAPPDATA", &dir)
         .env("APPDATA", &dir)
         .args(["--tree", dashboard.to_str().unwrap()])
         .output()
@@ -22,7 +25,7 @@ fn dashboard_is_empty_and_timer_owns_controls() {
         String::from_utf8_lossy(&output.stderr)
     );
     let dashboard_tree = fs::read_to_string(&dashboard).unwrap();
-    assert!(dashboard_tree.contains("\"key\": \"empty-page\""));
+    assert!(dashboard_tree.contains("\"key\": \"overview-page\""));
     assert!(!dashboard_tree.contains("\"key\": \"timer-page\""));
     assert!(!dashboard_tree.contains("\"text\": \"25:00\""));
     assert!(!dashboard_tree.contains("\"text\": \"Start\""));
@@ -30,6 +33,9 @@ fn dashboard_is_empty_and_timer_owns_controls() {
 
     let output = Command::new(app)
         .env("XDG_CONFIG_HOME", &dir)
+        .env("XDG_DATA_HOME", &dir)
+        .env("FOCUSTIME_DATA_HOME", &dir)
+        .env("LOCALAPPDATA", &dir)
         .env("APPDATA", &dir)
         .args([
             "--script",
