@@ -34,6 +34,9 @@
 | Light Theme Surface Depth | Implemented | Verified | Shared main background changed to soft off-white; white sidebar and cards, neutral controls, and unchanged Dark surfaces inspected headlessly |
 | System Font Selection | Implemented | Verified on Linux; source-reviewed for Windows/macOS | Rune enumerates installed families; Settings Select applies the chosen family live, persists it, and falls back to System Default when missing. No new dependency or app font asset. |
 | Reusable Settings Select | Implemented | Verified headlessly in Light and Dark | Rune Kit Select with shared semantic theme colors; font and language pickers use it. |
+| Select Visual Refinement | Implemented | Verified headlessly on Linux | Shared trigger and floating popup styling; both pickers inspected in Light/Dark, with compact geometry and keyboard/dismissal tests. |
+| Select Popup Width Alignment | Implemented | Verified headlessly on Linux | Font and Language popups match their measured triggers in Light/Dark, at compact and wide sizes and after an open-popup resize; long font labels truncate. |
+| Select Trigger Vertical Alignment | Implemented | Verified headlessly on Linux | Shared field margin raises Font and Language triggers two points relative to their row labels; Light/Dark and normal/compact layouts inspected. |
 | English/Vietnamese Localization | Implemented | Verified headlessly on Linux | Fluent resources, live language switching, persistence, invalid-locale fallback, translated active UI strings. |
 | Original Typography Restoration | Implemented | Verified headlessly on Linux | System Default uses Rune's original Inter/ui-monospace slots; selected OS fonts change the family without changing text style metrics. |
 | Reusable UI Layout Components | Implemented | Verified in tests and headless renders | Shared page canvas and Settings group/row composition; all four pages inspected in Light/Dark and English/Vietnamese. |
@@ -44,9 +47,9 @@
 
 # 3. Current Task
 
-- **Feature:** Documentation and testing improvement
+- **Feature:** Select trigger vertical alignment
 - **Status:** Completed
-- **Description:** Added documented library modules, source-local unit tests and `docs/` guides. Existing integration tests now import the library normally. Behavior and appearance remain unchanged; live-window and Windows/macOS runtime verification remain open.
+- **Description:** Applied a small shared layout margin to improve the optical balance of both Select fields within their existing Settings rows. Verified geometry and renders in Light/Dark at normal and compact sizes. Live-window and Windows/macOS runtime verification remain open.
 
 # 4. Pending Features
 
@@ -66,10 +69,10 @@
 | Test Category | Status | Notes |
 |---|---|---|
 | Source-Local Unit Tests | Passed | 10 focused unit tests cover timer deadlines, settings bounds and I/O errors, locale loading/fallback, font escaping, and time formatting. |
-| Cargo Test Targets | Passed | 10 source-local unit tests and 26 retained integration tests: 36 total. |
+| Cargo Test Targets | Passed | 10 source-local unit tests, 26 retained integration tests, and 2 Select integration tests: 38 total. |
 | Cargo Check | Passed | Offline check completed without warnings. |
 | Rune Check | Passed | Pins agree; Cargo check passed. |
-| Rune Headless | Verified on Linux | Dashboard, History, Timer and Settings rendered at 1080×660 in Light/Dark and English/Vietnamese (16 captures); visual montage inspected. Component layout test checks every page surface in both themes and Settings groups/controls. Existing font, locale, timer and responsive scripted tests passed. Live window and Windows/macOS not driven this session. |
+| Rune Headless | Verified on Linux | Font and Language triggers render with identical 220×28 dimensions and centers two points above their labels at 1080×660 and 600×500 in Light/Dark; all four Settings captures inspected. Existing popup width, resize, keyboard and dismissal tests pass. Live window and Windows/macOS not driven this session. |
 | Cargo Clippy | Passed | `--all-targets --all-features -- -D warnings`; no lint suppressions added. |
 | Rustdoc | Passed | `cargo doc --no-deps` with missing-doc and broken-intra-doc-link warnings denied. |
 
@@ -80,7 +83,7 @@
 # 7. Git Checkpoint
 
 - **Last user-approved commit:** Not recorded.
-- **Current working tree:** Prior UI component refactor plus this session's `src/lib.rs`, source documentation/unit tests, `docs/` guides, README, integration-test import cleanup, and these progress documents. No commit or push.
+- **Current working tree:** Select wrapper refinement, width and vertical alignment corrections, two integration tests, UI documentation, dropdown screenshots, and these progress documents. No commit or push.
 - **Agent commits:** Prohibited without explicit user approval.
 - **Agent pushes:** Prohibited without explicit user approval.
 
@@ -220,6 +223,27 @@
 - Added 10 focused `#[cfg(test)]` tests beside timer, settings, font, localization loader/resolver, and time formatting logic. They cover wake deadlines, duration edits, backward clock values, value boundaries, missing files and write errors, malformed bundled resources, missing translation keys, CSS font escaping, saved-name fallback, and long time formatting.
 - Documented public types, fields, functions, modules, and behavioral constraints with Rustdoc; added comments for logical-clock polling, timer wake scheduling, and translation fallback. Added `docs/architecture.md`, `timer.md`, `settings.md`, `localization.md`, `fonts.md`, `ui.md`, and `testing.md`; updated README links and commands.
 - `cargo fmt --check`, `cargo check --offline`, `cargo test --offline` (36 passed), `cargo clippy --all-targets --all-features -- -D warnings`, `cargo doc --no-deps` with missing-doc and broken-link lints denied, and `rune check` passed. Current Light/Dark Timer and Settings screenshots were pixel-identical to the prior UI-refactor captures. No live-window or Windows/macOS runtime test was performed this session.
+
+## Session 16 – Select Visual Refinement
+
+- Inspected the shared Select wrapper, its two Settings call sites, theme configuration, and pinned Rune Kit Select, popup, metrics, and interaction source. Retained Rune Kit's popup fitting, scrolling, keyboard navigation, selection, and dismissal.
+- Refined the shared wrapper with a compact 14-point text style, balanced chevron, consistent radii, a themed floating popup, subtle ring and shadow, 34-point option rows, restrained hover fill, and accent checkmark. The popup has a 260-point minimum width and follows the trigger's trailing edge; no page-specific styling or dependency was added.
+- Added `tests/select_appearance.rs` for both pickers' compact popup geometry in Light/Dark and for keyboard selection, persistence, Escape, and outside-click dismissal. Saved open Language and Font screenshots for both themes under `docs/screenshots/` and documented the component in `docs/ui.md`.
+- `cargo fmt --check`, `cargo check --offline`, `cargo test --offline` (38 passed), `cargo clippy --all-targets --all-features -- -D warnings`, and `rune check` passed. Headless renders at 1080×660 and compact 600×500 were inspected on Linux. Live window and Windows/macOS runtime were not tested.
+
+## Session 17 – Select Popup Width Alignment
+
+- Reinspected FocusTime's shared Select wrapper and pinned Rune Kit `Select`/`MenuWidth` implementation. `match_trigger_width()` reads the laid-out trigger and responds to resize; the wrapper's 260-point `menu_min_width` floor caused the mismatch.
+- Removed only that floor. Rune Kit continues to own trailing-edge placement, viewport fitting, scrolling, truncated option labels, keyboard navigation, outside-click dismissal, and Escape handling.
+- Extended `tests/select_appearance.rs` to assert exact popup and trigger width and both horizontal edges for Font and Language in Light/Dark at 600×500, 1080×660, and after resizing an open 1080×660 popup to 600×500. Existing interaction tests stayed intact. Inspected a long installed font label truncated within the compact popup, refreshed the four open-dropdown screenshots, and saved a long-label capture in `docs/screenshots/`.
+- `cargo fmt --check`, `cargo check --offline`, `cargo test --offline` (38 passed), strict Clippy, and `rune check` passed. Live window and Windows/macOS runtime were not driven.
+
+## Session 18 – Select Trigger Vertical Alignment
+
+- Inspected the shared Settings row and pinned Rune Kit Field Select layout. Rune geometrically centered each 28-point trigger within its 58-point row: the measured Font/Language trigger and 15-point label centers matched exactly. The remaining issue was optical balance between the compact field surface and the larger label, not a broken row alignment rule.
+- Added a 4-point bottom layout margin to the shared Select trigger. Rune's centered row distributes the margin around the field, lifting its visible center by 2 points. Trigger dimensions, popup width matching, rows, and unrelated controls are unchanged.
+- Extended `tests/select_appearance.rs` to assert both triggers retain 28-point height and sit exactly two points above their labels across Light/Dark, 1080×660, 600×500, and open-popup resize cases. Inspected Settings in all four Light/Dark and normal/compact combinations.
+- `cargo fmt --check`, `cargo check --offline`, `cargo test --offline` (38 passed), and `rune check` passed. Live window and Windows/macOS runtime were not driven.
 
 # 9. Next Steps
 
