@@ -59,7 +59,7 @@
 
 - **Feature:** v0.1.0 release asset publishing
 - **Status:** Local workflow fix implemented; existing release still missing packages
-- **Description:** Run 49061091237 completed all four builds and publish, but the public v0.1.0 Release API listed zero package assets. The release predated the publish job. The local workflow now accepts a required manual version tag, checks out that tag for validation and native builds, creates or reuses its release, always uploads six packages with clobber, and verifies six nonempty assets. The fix must be published before a manual recovery run; this session did not modify the live release.
+- **Description:** Run 49061091237 completed all four builds and publish, but the public v0.1.0 Release API listed zero package assets. The local workflow supports manual tag rebuilds and six-asset verification. A later v0.1.1 run stopped at validation because `Cargo.toml` was 0.1.1 while the committed `Cargo.lock` still named FocusTime 0.1.0. The local lockfile has the matching 0.1.1 entry and passes `cargo check --locked --offline`; this correction has not been committed or pushed.
 
 # 4. Pending Features
 
