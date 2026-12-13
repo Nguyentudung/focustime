@@ -6,6 +6,16 @@ use focustime::{font, state, ui};
 use rune::AppSpec;
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    rune::set_app_id("focustime");
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    {
+        // Rune applies this image to windows and the taskbar where supported;
+        // Linux launchers use the desktop entry, and Explorer uses the ICO resource.
+        rune::set_app_icon(include_bytes!("../assets/logo/logo-icon.png").to_vec())
+            .expect("bundled FocusTime icon must be a valid PNG");
+    }
+
     rune::run(AppSpec::<state::State> {
         scenes: &[("on", |s| s.on = true)],
         poll: Some(|s, now, tx| {

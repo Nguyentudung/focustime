@@ -1,0 +1,101 @@
+name: Native packages
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      release_signing:
+        type: boolean
+        default: false
+    secrets:
+      MACOS_CERTIFICATE_P12_BASE64:
+        required: false
+      MACOS_CERTIFICATE_PASSWORD:
+        required: false
+      MACOS_SIGNING_IDENTITY:
+        required: false
+      MACOS_NOTARY_KEY_BASE64:
+        required: false
+      MACOS_NOTARY_KEY_ID:
+        required: false
+      MACOS_NOTARY_ISSUER_ID:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, os: linux, arch: x86_64 }
+          - { runner: windows-latest, os: windows, arch: x86_64 }
+          - { runner: macos-latest, os: macos, arch: aarch64 }
+          - { runner: macos-15-intel, os: macos, arch: x86_64 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.99.1 --profile minimal
+      - name: Install Linux build libraries
+        if: matrix.os == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev libegl1 libgl1 libvulkan1 dpkg-dev
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: build-${{ runner.os }}-${{ runner.arch }}-
+      - name: Install pinned Rune CLI
+        run: cargo install --git https://github.com/anomalyco/rune --rev a691157d73b52354b6d4e7e8c9fb604dd6a4f895 --locked rune-cli
+      - name: Validate Rune dependency pins
+        run: rune check --pins-only
+      - name: Build native release executable
+        run: cargo build --release --locked --bin focustime
+      - name: Verify Unix executable
+        if: matrix.os != 'windows'
+        shell: bash
+        run: test -s target/release/focustime && file target/release/focustime
+      - name: Verify Windows executable
+        if: matrix.os == 'windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path target/release/focustime.exe)) { throw 'Release executable missing' }
+          if ((Get-Item target/release/focustime.exe).Length -eq 0) { throw 'Release executable empty' }
+      - name: Package Linux Debian archive
+        if: matrix.os == 'linux'
+        shell: bash
+        run: bash scripts/package-linux.sh '${{ inputs.version }}'
+      - name: Package Windows portable ZIP
+        if: matrix.os == 'windows'
+        shell: pwsh
+        run: ./scripts/package-windows.ps1 -Version '${{ inputs.version }}'
+      - name: Package macOS app, ZIP, and DMG
+        if: matrix.os == 'macos'
+        shell: bash
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ inputs.release_signing && secrets.MACOS_CERTIFICATE_P12_BASE64 || '' }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ inputs.release_signing && secrets.MACOS_CERTIFICATE_PASSWORD || '' }}
+          MACOS_SIGNING_IDENTITY: ${{ inputs.release_signing && secrets.MACOS_SIGNING_IDENTITY || '' }}
+          MACOS_NOTARY_KEY_BASE64: ${{ inputs.release_signing && secrets.MACOS_NOTARY_KEY_BASE64 || '' }}
+          MACOS_NOTARY_KEY_ID: ${{ inputs.release_signing && secrets.MACOS_NOTARY_KEY_ID || '' }}
+          MACOS_NOTARY_ISSUER_ID: ${{ inputs.release_signing && secrets.MACOS_NOTARY_ISSUER_ID || '' }}
+        run: bash scripts/package-macos.sh '${{ inputs.version }}' '${{ matrix.arch }}'
+      - name: Upload native packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: focustime-${{ matrix.os }}-${{ matrix.arch }}-v${{ inputs.version }}
+          path: dist/focustime-v${{ inputs.version }}-${{ matrix.os }}-${{ matrix.arch }}.*
+          if-no-files-found: error
+          retention-days: 14

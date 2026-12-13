@@ -12,7 +12,7 @@
 - **Language:** Rust
 - **UI Framework:** Rune
 - **Development Tooling:** Rune CLI, Cargo
-- **Current Phase:** Test infrastructure and UI verification
+- **Current Phase:** README, benchmarks, and application branding
 - **Overall Status:** In Progress
 
 # 2. Completed Features
@@ -48,15 +48,18 @@
 | Test Data Generator | Implemented | Verified on Linux | Standard-library Python CLI, five presets, varied planned/actual durations, and safe refresh of the ignored development database. Custom paths retain confirmed reset and production-path refusal. |
 | Development Database Workflow | Implemented | Verified on Linux | Debug `rune dev` opens `.focustime-dev/sessions.sqlite3` by default; release path remains the platform user directory. Live process file descriptors and generated-data page trees were checked. |
 | UI Test Expansion | Implemented | Verified on Linux | Rune headless tests for timer controls, generated-data Overview/History, date filter, pagination, empty states, and Settings persistence. |
+| Cross-Platform CI and Release Workflows | Implemented | Linux package and workflow syntax verified locally; Windows/macOS pending runner execution | CI validates main/PRs, native matrix builds four targets, and tag-only releases require every package. Rust/Rune are pinned; macOS signing is optional. |
+| Product README and Linux Benchmark | Implemented | Local screenshots, links, Linux measurements, and Rust checks verified; Windows/macOS measurements unavailable | Platform and download status appear above screenshots. The CI badge honestly shows pending publication; fresh/repeat startup, 30-second CPU/RSS, and SQLite results are documented. |
+| Application Logo Packaging | Implemented | Linux package and X11 app ID inspected; Windows/macOS native icon display pending | Existing PNG/ICO retained. Linux desktop entry and Rune window icon configured; Windows ICO compiled as executable resource and Rune PNG used for windows; macOS ICNS generated in package script. |
 | General Integrations | Pending | Not verified | Startup, tray and sounds require platform/audio integration; unused General Settings section removed. |
 
 > Implementation status and verification status must be tracked separately. Never mark a feature as fully verified without actual test results.
 
 # 3. Current Task
 
-- **Feature:** Current-year focus activity contribution graph
+- **Feature:** README platforms, downloads, and performance
 - **Status:** Completed
-- **Description:** Added a real SQLite yearly Pomodoro aggregate and a reusable Monday-first contribution calendar in Overview. Verified leap/year boundaries, completed counts, localization, hover help, accent intensity, and compact horizontal scrolling.
+- **Description:** Reorganized the README so visitors see verified platform targets and a release link before screenshots, then criterion-level Linux benchmark tables. The current v0.0.6 release has no package assets, and the CI workflow is not published remotely, so neither downloads nor a passing CI badge are claimed.
 
 # 4. Pending Features
 
@@ -84,6 +87,10 @@
 | Release Cargo Check | Passed | `cargo check --release --offline` compiled the platform user-path branch. |
 | Cargo Clippy | Passed | `--all-targets --all-features -- -D warnings`; no lint suppressions added. |
 | Rustdoc | Passed | `cargo doc --no-deps` with missing-doc and broken-intra-doc-link warnings denied. |
+| Workflow Syntax | Passed locally | `actionlint` validated all three GitHub Actions workflows; `bash -n` validated Linux/macOS packaging scripts. |
+| Linux Release Package | Passed locally | Release binary and `.deb` built at version 0.0.6; package listing contained only executable, desktop entry, icon, and license. Release UI opened under isolated X11/Xvfb after unsetting Wayland selection. |
+| README and Benchmark | Verified locally | Six screenshot paths and all four badge images rendered in a Markdown preview; release v0.0.6 has zero assets. Ten fresh/repeat startup pairs, 30-second CPU/RSS windows with 60 samples each, and 1,000-run SQL medians checked. True cold OS-cache startup and database initialization remain unmeasured. |
+| Windows and macOS Packages | Configured, not run | Native GitHub-hosted runners must execute these packaging scripts. Optional Apple signing/notarization needs real secrets to verify. |
 
 # 6. Known Issues
 
@@ -92,7 +99,7 @@
 # 7. Git Checkpoint
 
 - **Last user-approved commit:** Not recorded.
-- **Current working tree:** Earlier Select, SQLite, and content-first page work plus Python generator, UI tests, the development database workflow, the yearly contribution graph, documentation, and these progress documents. No commit or push.
+- **Current working tree:** Existing application and CI work plus README and benchmark-report updates and a Linux startup benchmark script. No commit or push.
 - **Agent commits:** Prohibited without explicit user approval.
 - **Agent pushes:** Prohibited without explicit user approval.
 
@@ -290,6 +297,33 @@
 - Added reusable `components/contribution_graph.rs`: Monday-first weeks, local month labels, five centralized duration thresholds, accent-derived Light/Dark cells, per-day localized hover help, legend, and horizontal scrolling. Overview composes the card without SQL or calendar positioning logic. Added English/Vietnamese messages and updated UI/database/testing guides and README.
 - Added three calendar tests for empty/active dates, all intensities, leap and year boundaries, and month/weekday positions. Added a SQLite test for local-day aggregation, completed/interrupted distinction, break exclusion, and year bounds. Extended UI and localization coverage. Full 63-test Cargo suite, five Python tests, formatting, offline check, strict Clippy, strict Rustdoc, and `rune check` passed.
 - Rendered generated weekly data in Light, Dark, and Vietnamese at 1120×900. Hovered December 12 to inspect the visible three-line tooltip. In a 600×500 Dark render, scrolled vertically to the card and horizontally by 324 points to later months; no layout warnings appeared. Live `rune dev` was not rerun for this feature; the actual Rune headless renderer was used for visual inspection.
+
+## Session 24 – Native CI and Release Packaging
+
+- Inspected Cargo/Rune pins, the Rune CLI command set, source-embedded assets, database path selection, Linux shared libraries, and package icon assets before choosing native Cargo release builds. Added a pinned Rust 1.99.1 toolchain and CI workflows for `main`/PR validation, a four-runner package matrix, and tag-only publication after all required builds.
+- Added Linux Debian, Windows portable ZIP, and macOS app/ZIP/DMG packaging scripts. The macOS script supports optional Developer ID signing and notarization when all required secrets exist. Package file names include the Cargo version, OS, and architecture. Build artifacts are retained for 14 days.
+- Added `docs/release.md` and linked it from README. The guide covers runner/format support, dependency pins, release tags, package locations, optional secrets, runtime requirements, and current verification limits. Ignored local `dist/` output.
+- `actionlint` accepted all workflow files; `bash -n` accepted Unix package scripts. Installed the exact pinned Rune CLI revision into an isolated prefix and passed its `rune check -- --locked`. `cargo fmt --check`, offline locked Cargo check/test (63 passed), strict Clippy, strict Rustdoc, and a locked Linux release build passed. Built and inspected the `.deb`; its payload contained only the executable, desktop entry, icon, and license. A release-binary headless smoke run created its isolated application data directory but did not exit or produce a headless tree; it was stopped. Windows/macOS package execution, signing, notarization, and a GitHub-hosted release remain unverified until those runners and credentials are available.
+
+## Session 25 – Product README, Benchmarks, and Branding
+
+- Reviewed all six supplied screenshots and the existing transparent 1504×1504 PNG and 256×256 ICO. Used each screenshot once in the README, grouped by wide and compact layouts. Verified the current GitHub v0.0.6 release exists but predates the new native package workflow, so installation guidance links to the Releases page without inventing package downloads.
+- Researched official Pomofocus, Forest, and Focus To-Do pages on 2026-12-13. The comparison distinguishes documented free, paid, and unspecified tiers. Added dynamic CI, release, source-version, and MIT badges; release/version/license SVGs responded, while the CI badge URL returned 404 before its workflow is pushed.
+- Built the branded Linux release and `.deb`, measuring 24.36 MiB executable, 12.05 MiB package, and 25.89 MiB installed file payload. Launched the release app under isolated X11/Xvfb and measured eight-second Overview, History, and Timer RSS/CPU samples. Benchmarked the shipped SQL against 1,500 generated sessions using a new read-only development script; documented method, raw context, and limits in `docs/benchmark.md`. The X11 app ID matched `focustime`; Xvfb exposed an empty `_NET_WM_ICON` property, so window icon display remains unverified there.
+- Added a Windows-only `embed-resource` build dependency and `build.rs`/`.rc` file to embed the existing ICO in the executable; Rune uses the existing PNG for Linux/Windows window icons. Linux `.desktop` and icon payload and the macOS ICNS bundle path were inspected. Native Windows/macOS builds and visual icon display remain unverified locally. No source artwork or application UI layout was changed.
+- `cargo fmt --check`, offline locked check/test (63 tests), strict Clippy, strict Rustdoc, `rune check -- --locked`, and `actionlint` passed. README local links and six screenshot paths resolved; Python benchmark script parsed and ran. No benchmark fixture or package artifact was added to source control.
+
+## Session 26 – README Screenshot Rendering
+
+- Removed HTML image tags from Markdown table cells, which the editor preview displayed literally. Kept all six existing screenshots and added centered standalone images with concise captions under Main application and Compact layouts.
+- Rendered README through markdown-it and Chrome. The screenshot section produced six image elements, no table, and no escaped image tags; all relative paths resolved. Visually inspected both wide and compact screenshots in the rendered preview. `git diff --check` and `cargo fmt --check` passed. No application code changed.
+
+## Session 27 – Platform, Download, and Benchmark README
+
+- Inspected all three native workflows, packaging scripts, release guide, current README, and live GitHub release metadata. The latest published v0.0.6 has zero package assets; the local CI workflow is not yet published on GitHub, so its old badge URL returns 404. Replaced it with a working neutral badge linked to the workflow source. No package asset URLs were invented.
+- Added a horizontal platform matrix and a prominent Releases link before screenshots. Linux x86_64 `.deb` is locally verified; Windows x86_64 ZIP and macOS Apple Silicon/Intel ZIP/DMG are configured but unverified. Minimum Linux/Windows versions are unknown; macOS 11.0 is bundle metadata, not runtime verification.
+- Added a standard-library Linux/X11 startup probe and ran ten fresh-profile/repeat-profile pairs in isolated temporary data directories. Updated the benchmark report and README with window and UI-response medians, 30-second process CPU/RSS samples over 60 points per scenario, and remeasured 1,000-run SQLite query medians against 1,500 seeded sessions. True cold OS-cache startup and standalone database initialization remain unmeasured.
+- Rendered the README with GitHub-style Markdown table support and inspected the header/platform/download layout; all badges, logo, and six screenshot images loaded. The latest-release, Releases index, and badge URLs returned HTTP 200. Formatting, offline Cargo check and all 63 tests, Rune check, workflow syntax, Python compilation, and whitespace checks passed. Windows/macOS runtime and package availability remain unverified.
 
 # 9. Next Steps
 

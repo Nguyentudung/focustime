@@ -1,0 +1,103 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.99.1 --profile minimal
+      - name: Validate tag against Cargo package
+        id: tag
+        shell: bash
+        run: |
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected a vMAJOR.MINOR.PATCH tag" >&2; exit 1; }
+          version="${tag#v}"
+          cargo_version="$(cargo metadata --no-deps --format-version 1 --locked | jq -r '.packages[] | select(.name == "focustime") | .version')"
+          [[ "$version" == "$cargo_version" ]] || { echo "Tag $tag does not match Cargo.toml version $cargo_version" >&2; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  validate:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    with:
+      validate_only: true
+    permissions:
+      contents: read
+
+  build:
+    needs: [version, validate]
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      release_signing: true
+    secrets:
+      MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+      MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      MACOS_SIGNING_IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
+      MACOS_NOTARY_KEY_BASE64: ${{ secrets.MACOS_NOTARY_KEY_BASE64 }}
+      MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+      MACOS_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+    permissions:
+      contents: read
+
+  publish:
+    needs: [version, validate, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: focustime-*-v${{ needs.version.outputs.version }}
+          path: dist
+          merge-multiple: true
+      - name: Verify every native package arrived
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          base="dist/focustime-v${VERSION}"
+          for package in \
+            "${base}-linux-x86_64.deb" \
+            "${base}-windows-x86_64.zip" \
+            "${base}-macos-aarch64.zip" \
+            "${base}-macos-aarch64.dmg" \
+            "${base}-macos-x86_64.zip" \
+            "${base}-macos-x86_64.dmg"; do
+            test -s "$package" || { echo "Missing $package" >&2; exit 1; }
+          done
+      - name: Create release draft with generated notes, then publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          tag="v${VERSION}"
+          gh release create "$tag" \
+            "dist/focustime-v${VERSION}-linux-x86_64.deb" \
+            "dist/focustime-v${VERSION}-windows-x86_64.zip" \
+            "dist/focustime-v${VERSION}-macos-aarch64.zip" \
+            "dist/focustime-v${VERSION}-macos-aarch64.dmg" \
+            "dist/focustime-v${VERSION}-macos-x86_64.zip" \
+            "dist/focustime-v${VERSION}-macos-x86_64.dmg" \
+            --title "FocusTime $tag" --generate-notes --verify-tag --draft
+          gh release edit "$tag" --draft=false
