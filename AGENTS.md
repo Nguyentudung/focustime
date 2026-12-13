@@ -12,7 +12,7 @@
 - **Language:** Rust
 - **UI Framework:** Rune
 - **Development Tooling:** Rune CLI, Cargo
-- **Current Phase:** README, benchmarks, and application branding
+- **Current Phase:** Release asset publishing diagnosis
 - **Overall Status:** In Progress
 
 # 2. Completed Features
@@ -48,7 +48,7 @@
 | Test Data Generator | Implemented | Verified on Linux | Standard-library Python CLI, five presets, varied planned/actual durations, and safe refresh of the ignored development database. Custom paths retain confirmed reset and production-path refusal. |
 | Development Database Workflow | Implemented | Verified on Linux | Debug `rune dev` opens `.focustime-dev/sessions.sqlite3` by default; release path remains the platform user directory. Live process file descriptors and generated-data page trees were checked. |
 | UI Test Expansion | Implemented | Verified on Linux | Rune headless tests for timer controls, generated-data Overview/History, date filter, pagination, empty states, and Settings persistence. |
-| Cross-Platform CI and Release Workflows | Implemented | Linux package and workflow syntax verified locally; Windows/macOS pending runner execution | CI validates main/PRs, native matrix builds four targets, and tag-only releases require every package. Rust/Rune are pinned; macOS signing is optional. |
+| Cross-Platform CI and Release Workflows | Implemented; asset fix pending live verification | All four v0.1.0 native jobs and artifact uploads succeeded; v0.1.0 Release has no package assets | CI validates main/PRs and native builds. Publish now handles an existing release and checks six uploaded assets through the API. This change has only local syntax verification. |
 | Product README and Linux Benchmark | Implemented | Local screenshots, links, Linux measurements, and Rust checks verified; Windows/macOS measurements unavailable | Platform and download status appear above screenshots. The CI badge honestly shows pending publication; fresh/repeat startup, 30-second CPU/RSS, and SQLite results are documented. |
 | Application Logo Packaging | Implemented | Linux package and X11 app ID inspected; Windows/macOS native icon display pending | Existing PNG/ICO retained. Linux desktop entry and Rune window icon configured; Windows ICO compiled as executable resource and Rune PNG used for windows; macOS ICNS generated in package script. |
 | General Integrations | Pending | Not verified | Startup, tray and sounds require platform/audio integration; unused General Settings section removed. |
@@ -57,9 +57,9 @@
 
 # 3. Current Task
 
-- **Feature:** README platforms, downloads, and performance
-- **Status:** Completed
-- **Description:** Reorganized the README so visitors see verified platform targets and a release link before screenshots, then criterion-level Linux benchmark tables. The current v0.0.6 release has no package assets, and the CI workflow is not published remotely, so neither downloads nor a passing CI badge are claimed.
+- **Feature:** v0.1.0 release asset publishing
+- **Status:** Local workflow fix implemented; existing release still missing packages
+- **Description:** Run 49061091237 completed all four builds and publish, but the public v0.1.0 Release API lists zero package assets. The release predated the publish job. The workflow now uploads to an existing release and verifies six nonempty uploaded assets; the tagged run cannot use this local change until a maintainer publishes it or backfills the retained artifacts.
 
 # 4. Pending Features
 
@@ -87,7 +87,8 @@
 | Release Cargo Check | Passed | `cargo check --release --offline` compiled the platform user-path branch. |
 | Cargo Clippy | Passed | `--all-targets --all-features -- -D warnings`; no lint suppressions added. |
 | Rustdoc | Passed | `cargo doc --no-deps` with missing-doc and broken-intra-doc-link warnings denied. |
-| Workflow Syntax | Passed locally | `actionlint` validated all three GitHub Actions workflows; `bash -n` validated Linux/macOS packaging scripts. |
+| Workflow Syntax | Passed locally | `actionlint` validated the updated release workflow and the other two workflows; native packaging scripts were previously checked. |
+| v0.1.0 Release Assets | Missing | Public GitHub API lists zero uploaded release assets; the page's “2 assets” are source archives. Four run artifacts exist, all native jobs succeeded, and the publish job succeeded. Public job logs and artifact ZIP contents require authentication. |
 | Linux Release Package | Passed locally | Release binary and `.deb` built at version 0.0.6; package listing contained only executable, desktop entry, icon, and license. Release UI opened under isolated X11/Xvfb after unsetting Wayland selection. |
 | README and Benchmark | Verified locally | Six screenshot paths and all four badge images rendered in a Markdown preview; release v0.0.6 has zero assets. Ten fresh/repeat startup pairs, 30-second CPU/RSS windows with 60 samples each, and 1,000-run SQL medians checked. True cold OS-cache startup and database initialization remain unmeasured. |
 | Windows and macOS Packages | Configured, not run | Native GitHub-hosted runners must execute these packaging scripts. Optional Apple signing/notarization needs real secrets to verify. |
@@ -99,7 +100,7 @@
 # 7. Git Checkpoint
 
 - **Last user-approved commit:** Not recorded.
-- **Current working tree:** Existing application and CI work plus README and benchmark-report updates and a Linux startup benchmark script. No commit or push.
+- **Current working tree:** Existing application and documentation work plus a local release workflow fix and release-guide update. No commit or push.
 - **Agent commits:** Prohibited without explicit user approval.
 - **Agent pushes:** Prohibited without explicit user approval.
 
@@ -324,6 +325,12 @@
 - Added a horizontal platform matrix and a prominent Releases link before screenshots. Linux x86_64 `.deb` is locally verified; Windows x86_64 ZIP and macOS Apple Silicon/Intel ZIP/DMG are configured but unverified. Minimum Linux/Windows versions are unknown; macOS 11.0 is bundle metadata, not runtime verification.
 - Added a standard-library Linux/X11 startup probe and ran ten fresh-profile/repeat-profile pairs in isolated temporary data directories. Updated the benchmark report and README with window and UI-response medians, 30-second process CPU/RSS samples over 60 points per scenario, and remeasured 1,000-run SQLite query medians against 1,500 seeded sessions. True cold OS-cache startup and standalone database initialization remain unmeasured.
 - Rendered the README with GitHub-style Markdown table support and inspected the header/platform/download layout; all badges, logo, and six screenshot images loaded. The latest-release, Releases index, and badge URLs returned HTTP 200. Formatting, offline Cargo check and all 63 tests, Rune check, workflow syntax, Python compilation, and whitespace checks passed. Windows/macOS runtime and package availability remain unverified.
+
+## Session 28 – v0.1.0 Release Asset Investigation
+
+- Queried GitHub Actions run 49061091237 and the v0.1.0 Release API. Version validation, CI, Linux, Windows, macOS ARM64, macOS Intel, artifact download, six-file check, and publish all reported success. Four run artifacts were retained. The Intel job ran for 16m 41s and completed packaging and upload; GitHub documents `macos-15-intel` as an Intel runner.
+- The release was already published at 03:21 UTC before the publish job started at 03:49 UTC. At 03:52 UTC the public API listed zero package assets, while the page's two assets were source archives. Unauthenticated requests for job logs returned HTTP 403 and artifact ZIP download returned HTTP 401, so exact CLI output and archive contents could not be read. No failed job or error message is present in public job metadata.
+- Added an existing-release upload path using the six already downloaded files and post-publication API verification for all six nonempty `uploaded` assets. `actionlint`, Bash syntax, and local stubs for existing/new releases and complete/missing/empty assets passed. At 03:55 UTC the live v0.1.0 API still listed zero package assets. The Release was not changed; backfill from retained artifacts or an authorized run is still needed before claiming actual release success.
 
 # 9. Next Steps
 

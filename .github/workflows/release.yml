@@ -84,7 +84,7 @@ jobs:
             "${base}-macos-x86_64.dmg"; do
             test -s "$package" || { echo "Missing $package" >&2; exit 1; }
           done
-      - name: Create release draft with generated notes, then publish
+      - name: Upload packages and publish release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -92,12 +92,53 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           tag="v${VERSION}"
-          gh release create "$tag" \
-            "dist/focustime-v${VERSION}-linux-x86_64.deb" \
-            "dist/focustime-v${VERSION}-windows-x86_64.zip" \
-            "dist/focustime-v${VERSION}-macos-aarch64.zip" \
-            "dist/focustime-v${VERSION}-macos-aarch64.dmg" \
-            "dist/focustime-v${VERSION}-macos-x86_64.zip" \
-            "dist/focustime-v${VERSION}-macos-x86_64.dmg" \
-            --title "FocusTime $tag" --generate-notes --verify-tag --draft
+          packages=(
+            "dist/focustime-v${VERSION}-linux-x86_64.deb"
+            "dist/focustime-v${VERSION}-windows-x86_64.zip"
+            "dist/focustime-v${VERSION}-macos-aarch64.zip"
+            "dist/focustime-v${VERSION}-macos-aarch64.dmg"
+            "dist/focustime-v${VERSION}-macos-x86_64.zip"
+            "dist/focustime-v${VERSION}-macos-x86_64.dmg"
+          )
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${packages[@]}" --clobber
+          else
+            gh release create "$tag" "${packages[@]}" \
+              --title "FocusTime $tag" --generate-notes --verify-tag --draft
+          fi
           gh release edit "$tag" --draft=false
+      - name: Verify published release assets through the API
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          tag="v${VERSION}"
+          expected=(
+            "focustime-v${VERSION}-linux-x86_64.deb"
+            "focustime-v${VERSION}-windows-x86_64.zip"
+            "focustime-v${VERSION}-macos-aarch64.zip"
+            "focustime-v${VERSION}-macos-aarch64.dmg"
+            "focustime-v${VERSION}-macos-x86_64.zip"
+            "focustime-v${VERSION}-macos-x86_64.dmg"
+          )
+          for attempt in {1..10}; do
+            release="$(gh api "repos/${GH_REPO}/releases/tags/${tag}")"
+            missing=()
+            for name in "${expected[@]}"; do
+              if ! jq -e --arg name "$name" \
+                '.assets[] | select(.name == $name and .size > 0 and .state == "uploaded")' \
+                <<<"$release" >/dev/null; then
+                missing+=("$name")
+              fi
+            done
+            if ((${#missing[@]} == 0)); then
+              jq -r '.assets[] | "\(.name)\t\(.size) bytes\t\(.state)"' <<<"$release"
+              exit 0
+            fi
+            if ((attempt < 10)); then sleep 3; fi
+          done
+          printf '::error::Release %s is missing uploaded, non-empty assets: %s\n' \
+            "$tag" "${missing[*]}"
+          exit 1

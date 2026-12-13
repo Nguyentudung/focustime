@@ -50,6 +50,14 @@ Use the current `Cargo.toml` version in place of `0.0.6`. GUI tests on a headles
 
 The publishing job alone receives `contents: write`; validation and native build jobs have read access. Release credentials are used only by the tag workflow, never by pull request jobs. A failed upload can leave a draft release for manual inspection; no package is intentionally published before all required builds succeed.
 
+## Existing releases and asset verification
+
+The publishing job now checks whether the tag already has a GitHub Release. If so, it uploads the six verified package files to that release with `gh release upload --clobber`; otherwise, it creates a draft with those files as before. After publication, it queries the Release API and fails unless every expected asset is in the `uploaded` state with a nonzero size. This handles a release created manually before the package jobs finish and makes missing downloads visible as a failed job.
+
+For v0.1.0, [run 49061091237](https://github.com/Nguyentudung/focustime/actions/runs/49061091237) reported successful builds for all four native targets, four uploaded workflow artifacts, a successful six-file download check, and a successful publishing step. The [v0.1.0 Release](https://github.com/Nguyentudung/focustime/releases/tag/v0.1.0) was published at 03:21 UTC, before the publishing job began at 03:49 UTC. The public Release API still listed **zero package assets** at 03:52 UTC; GitHub's page showed only its two automatically generated source archives. Public access to the job log and artifact ZIP contents was denied, so the precise `gh` output is not independently verified. No release or tag was deleted or recreated during this investigation.
+
+To repair an existing release without rebuilding, an authorized maintainer can download the four retained workflow artifacts from that run, extract them into one `dist/` directory, confirm the six expected nonempty filenames listed above, and run `gh release upload v0.1.0 dist/focustime-v0.1.0-* --clobber`. Then query `gh api repos/Nguyentudung/focustime/releases/tags/v0.1.0` and confirm all six named assets have `state: uploaded` and `size > 0`. Do not treat the source ZIP and tarball shown by GitHub as package assets.
+
 ## Optional macOS signing and notarization
 
 Without secrets, the macOS script builds unsigned ZIP and DMG packages. For Developer ID signing, configure all three repository Actions secrets:
