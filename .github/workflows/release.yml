@@ -4,12 +4,18 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing version tag to rebuild and publish (for example, v0.1.0)'
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -20,14 +26,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.tag || github.ref }}
           persist-credentials: false
       - name: Install pinned Rust toolchain
         run: rustup toolchain install 1.99.1 --profile minimal
       - name: Validate tag against Cargo package
         id: tag
         shell: bash
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
         run: |
-          tag="$GITHUB_REF_NAME"
+          tag="${REQUESTED_TAG:-$GITHUB_REF_NAME}"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected a vMAJOR.MINOR.PATCH tag" >&2; exit 1; }
           version="${tag#v}"
           cargo_version="$(cargo metadata --no-deps --format-version 1 --locked | jq -r '.packages[] | select(.name == "focustime") | .version')"
@@ -39,6 +48,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       validate_only: true
+      checkout_ref: ${{ inputs.tag || github.ref }}
     permissions:
       contents: read
 
@@ -47,6 +57,7 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       version: ${{ needs.version.outputs.version }}
+      checkout_ref: ${{ inputs.tag || github.ref }}
       release_signing: true
     secrets:
       MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
@@ -100,12 +111,11 @@ jobs:
             "dist/focustime-v${VERSION}-macos-x86_64.zip"
             "dist/focustime-v${VERSION}-macos-x86_64.dmg"
           )
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "${packages[@]}" --clobber
-          else
-            gh release create "$tag" "${packages[@]}" \
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" \
               --title "FocusTime $tag" --generate-notes --verify-tag --draft
           fi
+          gh release upload "$tag" "${packages[@]}" --clobber
           gh release edit "$tag" --draft=false
       - name: Verify published release assets through the API
         shell: bash

@@ -10,6 +10,9 @@ on:
       validate_only:
         type: boolean
         default: false
+      checkout_ref:
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -22,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.checkout_ref || github.ref }}
           persist-credentials: false
       - name: Install pinned Rust toolchain
         run: rustup toolchain install 1.99.1 --profile minimal --component rustfmt --component clippy
@@ -70,5 +74,6 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       version: ${{ needs.validate.outputs.version }}
+      checkout_ref: ${{ inputs.checkout_ref || github.ref }}
     permissions:
       contents: read

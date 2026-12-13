@@ -8,7 +8,6 @@ import subprocess
 import tempfile
 import unittest
 
-
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "generate_test_data.py"
 
 

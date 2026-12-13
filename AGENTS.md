@@ -12,7 +12,7 @@
 - **Language:** Rust
 - **UI Framework:** Rune
 - **Development Tooling:** Rune CLI, Cargo
-- **Current Phase:** Release asset publishing diagnosis
+- **Current Phase:** Release asset publishing workflow repair
 - **Overall Status:** In Progress
 
 # 2. Completed Features
@@ -48,7 +48,7 @@
 | Test Data Generator | Implemented | Verified on Linux | Standard-library Python CLI, five presets, varied planned/actual durations, and safe refresh of the ignored development database. Custom paths retain confirmed reset and production-path refusal. |
 | Development Database Workflow | Implemented | Verified on Linux | Debug `rune dev` opens `.focustime-dev/sessions.sqlite3` by default; release path remains the platform user directory. Live process file descriptors and generated-data page trees were checked. |
 | UI Test Expansion | Implemented | Verified on Linux | Rune headless tests for timer controls, generated-data Overview/History, date filter, pagination, empty states, and Settings persistence. |
-| Cross-Platform CI and Release Workflows | Implemented; asset fix pending live verification | All four v0.1.0 native jobs and artifact uploads succeeded; v0.1.0 Release has no package assets | CI validates main/PRs and native builds. Publish now handles an existing release and checks six uploaded assets through the API. This change has only local syntax verification. |
+| Cross-Platform CI and Release Workflows | Implemented; asset fix pending live verification | All four v0.1.0 native jobs and artifact uploads succeeded; v0.1.0 Release has no package assets | Tag pushes and explicit manual tag runs build four targets. Publish creates or reuses the release, uploads six packages with clobber, and verifies them through the API. Local workflow validation passed; live republishing remains unverified. |
 | Product README and Linux Benchmark | Implemented | Local screenshots, links, Linux measurements, and Rust checks verified; Windows/macOS measurements unavailable | Platform and download status appear above screenshots. The CI badge honestly shows pending publication; fresh/repeat startup, 30-second CPU/RSS, and SQLite results are documented. |
 | Application Logo Packaging | Implemented | Linux package and X11 app ID inspected; Windows/macOS native icon display pending | Existing PNG/ICO retained. Linux desktop entry and Rune window icon configured; Windows ICO compiled as executable resource and Rune PNG used for windows; macOS ICNS generated in package script. |
 | General Integrations | Pending | Not verified | Startup, tray and sounds require platform/audio integration; unused General Settings section removed. |
@@ -59,7 +59,7 @@
 
 - **Feature:** v0.1.0 release asset publishing
 - **Status:** Local workflow fix implemented; existing release still missing packages
-- **Description:** Run 49061091237 completed all four builds and publish, but the public v0.1.0 Release API lists zero package assets. The release predated the publish job. The workflow now uploads to an existing release and verifies six nonempty uploaded assets; the tagged run cannot use this local change until a maintainer publishes it or backfills the retained artifacts.
+- **Description:** Run 49061091237 completed all four builds and publish, but the public v0.1.0 Release API listed zero package assets. The release predated the publish job. The local workflow now accepts a required manual version tag, checks out that tag for validation and native builds, creates or reuses its release, always uploads six packages with clobber, and verifies six nonempty assets. The fix must be published before a manual recovery run; this session did not modify the live release.
 
 # 4. Pending Features
 
